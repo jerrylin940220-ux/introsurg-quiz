@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外科學概論 期末刷題</title>
+<style>
+:root{
+  --bg:#f5f4ef; --card:#ffffff; --ink:#1d1d1b; --muted:#68665f; --line:#e3e0d8;
+  --accent:#2f5d8a; --accent-soft:#e7eef6; --ok:#2e7d4f; --ok-soft:#e5f3ea; --bad:#b3261e; --bad-soft:#fbe9e7;
+  --warn:#8a5a00; --warn-soft:#fff4dc; --chip:#efede6;
+  --ai-bg:#f0f6fc; --ai-line:#c5daee; --ai-ink:#1d4268;
+  --hl-bg:#fff1b8; --hl-ink:#5c3d00;
+  --shadow:0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#151513; --card:#1f1e1b; --ink:#ecebe6; --muted:#a3a198; --line:#33312c;
+    --accent:#8db8e3; --accent-soft:#22303d; --ok:#7fcf9c; --ok-soft:#1d3326; --bad:#f2948b; --bad-soft:#3a201d;
+    --warn:#e7c06a; --warn-soft:#3a3020; --chip:#2b2a26;
+    --ai-bg:#1a2634; --ai-line:#2e4660; --ai-ink:#b8d7f5;
+    --hl-bg:#4a3b12; --hl-ink:#ffe082;
+    --shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 90px}
+h1{font-size:23px;margin:4px 0 4px}
+.sub{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme: dark){button.primary{color:#0f1720}}
+button.ghost{background:transparent}
+button.sm{font-size:13px;padding:4px 10px;border-radius:7px}
+button:disabled{opacity:.45;cursor:default}
+
+/* Dashboard */
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.stat-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.stat-box .v{font-size:20px;font-weight:700;line-height:1.2}
+.stat-box .l{font-size:12px;color:var(--muted)}
+
+/* Search */
+.search-row{display:flex;gap:8px;align-items:center}
+.search-row input{flex:1;font:inherit;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.search-row input:focus{outline:none;border-color:var(--accent)}
+.search-res{max-height:240px;overflow-y:auto;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.s-item{padding:8px;border-radius:8px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px}
+.s-item:hover{background:var(--accent-soft)}
+.s-item:last-child{border-bottom:0}
+
+/* Lecture list */
+.lect{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 8px;border-top:1px solid var(--line);border-left:4px solid transparent;border-radius:4px}
+.lect:first-of-type{border-top:0}
+.lect .name{font-weight:600}
+.lect .meta{color:var(--muted);font-size:13px}
+.lect .num{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:5px}
+.bar>i{display:block;height:100%;background:var(--ok);transition:width .25s}
+.habit-wrap{grid-column:2/4;font-size:13px;color:var(--muted)}
+.habit-toggle{font-size:12px;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer}
+.habit-body{margin-top:4px;line-height:1.5;background:var(--bg);padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+.mode{text-align:left;padding:10px 12px}
+.mode b{display:block;font-size:14px}
+.mode span{font-size:12px;color:var(--muted)}
+.mode.on{border-color:var(--accent);background:var(--accent-soft)}
+.opts label{display:flex;gap:6px;align-items:center;margin:4px 14px 4px 0;font-size:14px;cursor:pointer}
+
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--muted);margin:0 4px 4px 0}
+.chip.lec{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.chip.dup{background:var(--ok-soft);color:var(--ok);font-weight:500}
+.chip.adapt{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.chip.slide{background:#e4f2ef;color:#1d6b5b;font-weight:600}
+.chip.dispute{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.chip.numq{background:#ece6f8;color:#5a3d99}
+@media (prefers-color-scheme: dark){
+  .chip.slide{background:#1b3b34;color:#82d9c6}
+  .chip.numq{background:#2f2647;color:#cbb8f7}
+}
+
+/* Navigator Grid */
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:8px}
+.nav-btn{padding:5px 0;font-size:13px;border-radius:7px;text-align:center;position:relative}
+.nav-btn.cur{border:2px solid var(--accent);font-weight:700}
+.nav-btn.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.nav-btn.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.nav-btn.filled{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.nav-btn.starred::after{content:'★';position:absolute;top:-5px;right:-3px;font-size:10px;color:#d49a00}
+
+/* Question */
+.qhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stem{font-size:18px;margin:10px 0 14px;white-space:pre-wrap}
+.opt-row{display:flex;gap:6px;align-items:stretch;margin:8px 0}
+.opt{display:flex;gap:10px;flex:1;text-align:left;padding:12px 14px;border-radius:10px;line-height:1.5}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--chip);font-size:13px;font-weight:600}
+.opt .orig{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:8px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad .k{background:var(--bad);color:#fff}
+.opt.elim{opacity:.45;border-style:dashed}
+.opt.elim > span:nth-child(2){text-decoration:line-through}
+.opt.elim .k{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+.opt.elim .orig::before{content:'✕ 不選　';color:var(--bad)}
+.opt.elim.ok{opacity:.85}
+.elim-btn{flex:none;width:36px;padding:0;display:grid;place-items:center;color:var(--muted);font-size:14px;border-radius:10px}
+.elim-btn.on{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+
+.numbox{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.numbox input{font:inherit;font-size:18px;padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:160px}
+.numbox input:focus{outline:none;border-color:var(--accent)}
+.numbox input:disabled{opacity:.75}
+
+.verdict{font-weight:700;margin:8px 0;font-size:16px}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.expl-wrap{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.expl{white-space:pre-wrap;font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.expl-title{font-weight:700;font-size:13px;color:var(--muted);margin-bottom:4px}
+.ai-expl{white-space:pre-wrap;font-size:15px;background:var(--ai-bg);border:1px solid var(--ai-line);border-radius:10px;padding:12px 14px}
+.ai-expl .expl-title{color:var(--ai-ink)}
+mark.hl{background:var(--hl-bg);color:var(--hl-ink);font-weight:700;padding:0 3px;border-radius:4px}
+
+.note-box{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.note-box textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:58px}
+.note-box textarea:focus{outline:none;border-color:var(--accent)}
+
+.progress{height:5px;background:var(--chip);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.progress>i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.kbd{font-size:12px;color:var(--muted);line-height:1.7}
+.kbd kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--card)}
+.big{font-size:40px;font-weight:700}
+.wronglist li{margin:8px 0;line-height:1.5}
+.hidden{display:none}
+.star{border:0;background:none;font-size:20px;padding:0 4px;color:var(--muted)}
+.star.on{color:#d49a00}
+
+@media (max-width:640px){
+  .quiz-nav-bar{position:sticky;bottom:8px;background:var(--card);padding:8px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);z-index:5}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="home">
+    <h1>外科學概論 期末刷題</h1>
+    <div class="sub">收錄 9 大單元共筆考古題（已合併跨共筆重複題）＋ 投影片重點改編題。支援<b>背題模式</b>、<b>模擬考模式</b>、<b>題號答題卡</b>、<b>關鍵字搜尋</b>、<b>個人筆記</b>、<b>左右鍵切換（← / →）</b>與<b>原共筆＋AI 雙層詳解</b>。</div>
+
+    <div class="card">
+      <div class="row"><b>總複習儀表板</b><span class="spacer"></span>
+        <button class="ghost sm" id="exportBtn">匯出紀錄</button>
+        <button class="ghost sm" id="importBtn">匯入紀錄</button>
+        <input type="file" id="importFile" accept=".json" class="hidden">
+        <button class="ghost sm" id="reset">清除紀錄</button>
+      </div>
+      <div class="bar" style="height:8px;margin-top:8px"><i id="dashBar" style="width:0%"></i></div>
+      <div class="dash" id="dash"></div>
+    </div>
+
+    <div class="card">
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="搜尋題庫關鍵字（例如 Parkland、GLP-1、SIRS、肉芽）...">
+        <button class="sm" id="searchStart" disabled>只刷搜尋結果</button>
+      </div>
+      <div id="searchRes" class="search-res hidden"></div>
+    </div>
+
+    <div class="card">
+      <div class="row"><b>1. 選範圍（9 大單元）</b><span class="spacer"></span>
+        <button class="ghost sm" id="toggleHabits">展開/收合全部風向</button>
+        <button class="ghost sm" id="selAll">全選</button>
+        <button class="ghost sm" id="selNone">全不選</button>
+      </div>
+      <div id="lectList" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <b>2. 選模式與篩選</b>
+      <div class="modes" id="modes" style="margin-top:8px"></div>
+      <div class="opts row" style="margin-top:10px">
+        <label><input type="checkbox" id="optShuffle" checked> 打亂選項順序</label>
+        <label><input type="checkbox" id="optCur" checked> 現任老師考古</label>
+        <label><input type="checkbox" id="optOld" checked> 舊老師／國考題</label>
+        <label><input type="checkbox" id="optShortAdapt" checked> AI 簡答改編選擇題</label>
+        <label><input type="checkbox" id="optSlideAdapt" checked> 投影片重點改編題</label>
+        <label><input type="checkbox" id="optNum" checked> 數字填空題</label>
+        <label><input type="checkbox" id="optDisputeOnly"> 只看爭議／勘誤題 ⚠️</label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label>題數 <select id="optN"><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="0" selected>全部</option></select></label>
+        <span class="spacer"></span>
+        <span id="poolInfo" class="sub"></span>
+        <button class="primary" id="start">開始刷題</button>
+      </div>
+    </div>
+
+    <div class="kbd">快捷鍵：<kbd>1</kbd>–<kbd>5</kbd> 或 <kbd>A</kbd>–<kbd>E</kbd> 選擇選項，<kbd>Enter</kbd>／<kbd>空白鍵</kbd> 送出或下一題，<kbd>←</kbd>／<kbd>→</kbd> 切換上一題／下一題，<kbd>S</kbd> 收藏，<kbd>Esc</kbd> 回首頁。選項右鍵（或右側 <code>✕</code> 按鈕）可劃掉排除選項。</div>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div class="row">
+      <button class="ghost sm" id="back">← 首頁</button>
+      <span id="qprogressText" class="sub"></span>
+      <button class="sm" id="navToggle">題號卡 ▾</button>
+      <span id="examTimer" class="chip hidden"></span>
+      <span class="spacer"></span>
+      <span id="score" class="sub"></span>
+      <button class="primary sm hidden" id="examFinish">交卷結算</button>
+    </div>
+    <div class="progress"><i id="prog"></i></div>
+    <div id="navPanel" class="card hidden" style="padding:12px">
+      <div class="sub" style="margin-bottom:4px">點擊題號快速跳轉：</div>
+      <div class="nav-grid" id="navGrid"></div>
+    </div>
+    <div class="card">
+      <div class="qhead"><span id="qno"></span><span id="qsrc"></span><span class="spacer"></span><button class="star" id="star" title="收藏（S）">★</button></div>
+      <div id="qchips" style="margin-top:6px"></div>
+      <div class="stem" id="stem"></div>
+      <div id="optsBox"></div>
+      <div id="numBox" class="numbox hidden">
+        <input type="text" id="numInput" inputmode="decimal" placeholder="輸入數字">
+        <span id="numUnit" class="sub"></span>
+      </div>
+      <div id="multiHint" class="sub hidden">複選題：選好後按 Enter 或「送出」。</div>
+      <div id="after" class="hidden">
+        <div class="verdict" id="verdict"></div>
+        <div class="expl-wrap" id="explWrap"></div>
+      </div>
+      <div class="note-box">
+        <button class="habit-toggle" id="noteToggle">📝 我的筆記 ▾</button>
+        <div id="noteArea" class="hidden" style="margin-top:6px">
+          <textarea id="noteInput" placeholder="記下口訣、老師補充或提醒（自動儲存於瀏覽器）..."></textarea>
+        </div>
+      </div>
+      <div class="row quiz-nav-bar" style="margin-top:16px">
+        <button id="prev" class="ghost">← 上一題</button>
+        <span class="spacer"></span>
+        <button id="submit" class="primary hidden">送出</button>
+        <button id="next" class="primary hidden">下一題 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="done" class="hidden">
+    <h1>這一輪結束</h1>
+    <div class="card"><div class="big" id="doneScore"></div><div class="sub" id="doneSub"></div></div>
+    <div class="card"><b>這輪答錯的題目</b><ol class="wronglist" id="doneWrong"></ol></div>
+    <div class="row" style="gap:10px">
+      <button class="primary" id="againWrong">只重刷這輪錯的</button>
+      <button id="reviewRound" class="ghost">回頭檢視本輪題目</button>
+      <button id="toHome">回首頁</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LECT = {"crit": {"name": "外科重症照護 (Surgical Critical Care)", "teacher": "陳柏霖 老師", "date": "09/07", "color": "#2f5d8a", "habit": "113 級換老師，今年改以 2022 Sabiston 第 21 版為主重做投影片（保留部分 2016 版資料）。116、117 未留考古，僅有 114、115 級可參考，學長姊表示約 90% 考古。課程重點：腸胃道系統、ICU 感染、呼吸、神經、內分泌系統。"}, "ethics": {"name": "臨床外科學的介紹及外科學倫理觀", "teacher": "石柏威 老師", "date": "09/09", "color": "#4f6d7a", "habit": "今年老師與去年（116/117）相同。考制曾從選擇→申論（110-111）→改回選擇（112 起）。老師表示不會考太難，重點在「手術傷口分類、無菌原則、預防性抗生素」。"}, "peds": {"name": "小兒外科 (Pediatric Surgery)", "teacher": "蔡昕霖 老師", "date": "09/11", "color": "#3d7a68", "habit": "106–114 級考古幾乎一模一樣（連選項順序都沒變），115 級剩 3 題，116–117 未收到考古。歷屆共筆皆指出「考古考點與老師上課講的重點關聯度不高，但考古題重複率極高」，務必背熟這 6 題並複習粗體重點。"}, "cvs": {"name": "心臟血管手術概論", "teacher": "陳沂名 老師", "date": "09/16", "color": "#a84448", "habit": "老師強調只考投影片粗黑體概念（心肺機原理、五種心臟手術、三種血管手術），近年考點高度重疊。注意：前 7 題無年份標記為較早期考古，與現任老師重點略有不同。"}, "wound": {"name": "傷口癒合 (Wound Healing)", "teacher": "林之勛 老師", "date": "09/21", "color": "#7b5ea7", "habit": "3 年前開始授課；115 題目與 114 幾乎相同，116 無考古、117 外概未見對應考題。考點集中在授課目標：傷口癒合三階段、異常癒合原因（Hypertrophic scar vs. Keloid）、傷口照護原則（另有國考題補充）。"}, "metab": {"name": "外科病人代謝 (Metabolism in Surgical Patients)", "teacher": "陳瑞裕 老師", "date": "10/16", "color": "#b06c28", "habit": "115 級開始授課，116、117 未留考古。老師提示出題以大方向為主：Phases of injury（Ebb/Flow）、內分泌大方向、Cytokines（尤其 IL-10）、及早腸道營養、Sepsis（SIRS/CARS）、PCT 區分細菌與病毒感染。"}, "bariat": {"name": "減重手術", "teacher": "方文良 老師", "date": "10/22", "color": "#2f7a8a", "habit": "老師從三年前起負責此範圍，考點幾乎沒變。重點：胃束帶／胃繞道／袖狀胃切除優缺點與併發症、ADA 與台灣健保適應症、胃繞道改善糖尿病之腸道荷爾蒙機轉（GLP-1 等）。"}, "burns": {"name": "燒燙傷 (BURNS)", "teacher": "王天祥 老師", "date": "11/20", "color": "#c05621", "habit": "考古題重複率極高（112、114、115 幾乎僅換選項順序）。老師下課提示重點：簡報紅藍字、考古題、燒傷評估（深度與面積）、Parkland Formula 計算、燒傷處理原則（敷料內容不考）。"}, "prs": {"name": "整形與重建外科 (Plastic and Reconstructive Surgery)", "teacher": "石育仲 老師", "date": "11/20", "color": "#8a4b76", "habit": "114、116 皆為石老師授課，與早期考古重複度高。118 下課老師提示 7 大考點（出五題）：Wound healing 與肉芽組織、Z-plasty、皮瓣移植（骨頭暴露不能用植皮）、Rule of nines、燒燙傷面積（二度水泡）、Mandible fracture 咬合問題。"}};
+const BANK = [{"id": "crit-01", "lecs": ["crit"], "qtype": "mcq", "status": "舊老師", "adapt": true, "adaptNote": "AI 簡答改為選擇題", "years": ["110", "111"], "src": "Surgical Critical Care 共筆 第1題（原為簡答題）", "stem": "【AI 簡答改編選擇題】關於外科重症病患的腸道營養（Enteral nutrition）與靜脈營養（Parenteral nutrition），下列敘述何者錯誤？", "opts": ["只要腸道功能正常，應優先選擇腸道營養（If the patient has a gut, use it）", "腸道營養可維持腸道黏膜完整性、促進黏膜免疫並降低感染風險", "腸道阻塞、腸皮瘻管或嚴重腹膜炎導致腸道無法使用時，才考慮靜脈營養", "重症病患於入住 ICU 48 小時內立即給予靜脈營養，可顯著降低死亡率"], "ans": [3], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "腸道營養（enteral feeding）：\n適用時機：大手術、受傷或處於緊急時需補充營養，且腸道吸收狀況正常\n(A) 優：維持腸道、提供肝營養、促進腸道造免疫球蛋白、降低感染、幫助血糖控制\n(B) 缺：不適合腸道受損病患\n靜脈營養（parenteral nutrition）：\n適用時機：大手術、受傷或處於緊急時需補充營養，而腸道吸收狀況異常\n(A) 優：腸道受損病患可適用\n(B) 缺：有併發症的危險"}], "aiExpl": "本題由 110、111 年簡答題改編。臨床原則為「If the patient has a gut, use it」：腸道營養最符合生理，能維持 gut integrity、促進 IgA 黏膜免疫、維持腸道血流並減少細菌移位（bacterial translocation）。\n靜脈營養（PN）僅用於腸道無法使用時（如腸阻塞、腸缺血、高流量腸皮瘻管）；PN 感染風險高（CLABSI）、易有高血糖、高三酸甘油脂、膽汁淤積等併發症，且實證顯示重症患者在 48 小時內太早給靜脈營養並無死亡率好處（No mortality benefit if given < 48 hrs），故 (D) 錯誤。"}, {"id": "crit-02", "lecs": ["crit"], "qtype": "num", "status": "舊老師", "adapt": false, "years": ["109-6"], "src": "Surgical Critical Care 共筆 第2題", "stem": "The initial sepsis resuscitation bundle in adult patients with hypotension calls for a bolus of which amount and kind of intravenous fluid resuscitation?\nAns: __________ ml/kg of crystalloid fluid（請輸入數字）", "numAns": ["30"], "unitLabel": "ml/kg", "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "在 ICU 的感染。敗血症開始治療前三小時內若低血壓，應給靜脈 30ml/kg 晶體溶液。"}], "aiExpl": "根據 Surviving Sepsis Campaign (SSC) 3-hour bundle：當敗血症病人出現低血壓（hypotension）或血清乳酸（lactate）≥ 4 mmol/L 時，應在 3 小時內給予至少 **30 mL/kg** 的晶體溶液（crystalloid fluid，如 Normal Saline 或 Lactated Ringer's）進行輸液復甦。"}, {"id": "crit-03", "lecs": ["crit", "metab"], "qtype": "multi", "status": "舊老師", "adapt": false, "years": ["108", "109-10", "112-8"], "src": "Surgical Critical Care 第3題（合併 108/109/112 複選）＆ 外科病人代謝 第1題（112-8 單選 A-D）", "stem": "Regarding the complications of parenteral nutrition, which of the following is not included?（複選：112-8 僅有 A-D 選項，108/109 含 E 選項）", "opts": ["Hyperglycemia", "Liver dysfunction", "Immune cell dysfunction", "Anemia", "Prolonged hospital stays"], "ans": [3, 4], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "簡答：DE。\n腸胃道系統。靜脈營養（parenteral nutrition）併發症：高三酸甘油脂、(A)高血糖、(B)膽汁淤積、(C)感染。"}, {"unit": "外科病人代謝 (Metabolism)", "text": "（112-8 僅 A–D 四個選項，答案為 D）\n靜脈營養 (Parenteral Nutrition) 因為繞過腸道與肝臟首過代謝，無法先合成肝醣致高血糖，長期亦可能引發肝功能異常；且未直接由腸道進食會改變腸道菌叢，影響免疫細胞功能。Anemia（貧血）非靜脈營養之典型主要併發症，故選 (D)。"}], "aiExpl": "全靜脈營養（TPN）的典型併發症包含：\n1. **代謝性**：高血糖（Hyperglycemia，最常見）、低血糖（停輸注太快）、高三酸甘油脂、電解質異常與 refeeding syndrome。\n2. **肝膽**：肝功能異常／膽汁淤積（Cholestasis / Liver dysfunction，PNALD）。\n3. **感染與免疫**：導管相關血流感染（CLABSI）、缺乏腸道刺激導致黏膜萎縮與免疫細胞功能異常（Immune cell dysfunction）。\n而 (D) 貧血與 (E) 住院天數延長並非直接定義的 TPN 併發症（112-8 單選考題僅列 A-D，選 D；合併 108/109 為 DE）。"}, {"id": "crit-04", "lecs": ["crit"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["108-15", "109"], "src": "Surgical Critical Care 共筆 第4題", "stem": "有關 Systemic Inflammatory Response Syndrome（SIRS），下列何者正確？", "opts": ["屬於 septic shock 的後期表現", "常發生於 multiple trauma 及 burn 後", "白血球必須>12000 cells/mm³", "體溫必須>38 度", "心跳<60 下/min"], "ans": [1], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "SIRS 診斷標準：體溫>38 或<36°C、心跳>90bpm、呼吸數>20 次/分鐘或 PaCO2<32mmHg、WBC >1.2 萬/mm³ 或<4 千/mm³；或不成熟嗜中性球>10%。"}], "aiExpl": "SIRS（全身性發炎反應症候群）不只由感染引起，也常發生在非感染性的重大組織損傷，如**多重創傷（multiple trauma）、燒燙傷（burn）、急性胰臟炎**後，故 (B) 正確。\n其餘選項錯誤處：\n(A) SIRS 是早期反應（SIRS → Sepsis → Severe Sepsis → Septic Shock）。\n(C) WBC > 12,000 **或** < 4,000 **或** immature bands > 10%（且僅需符合 4 項標準中的 ≥ 2 項，非「必須」）。\n(D) 體溫 > 38°C **或** < 36°C。\n(E) 心跳應為 **> 90** 次/分。"}, {"id": "crit-05", "lecs": ["crit"], "qtype": "mcq", "status": "舊老師", "adapt": false, "dispute": true, "years": ["108"], "src": "Surgical Critical Care 共筆 第5題", "stem": "Which one of the following is NOT one of the criteria required for diagnosis of the systematic inflammatory (SIRS)?", "opts": ["A tachycardia is greater than 90 beats/min", "White blood cell counts more than >12000 cells/mm³", "PaCO2 less than 40mmHg on arterial blood gas analysis", "White blood cell counts less than 10%"], "ans": [3], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "同第 4 題：\n(A) 正確\n(B) 正確\n(C) 嚴格來說，應為 PaCO2<32mmHg，但(D)更錯，考試時答案也給(D)\n(D) 不成熟嗜中性球>10%"}], "aiExpl": "本題官方答案給 **(D)**（題目將 `>10% immature neutrophils (bands)` 錯寫成 `WBC counts less than 10%`）。但同時要注意 (C) 選項也有瑕疵：SIRS 診斷標準中的過度換氣指標是 **PaCO2 < 32 mmHg**（而非 40 mmHg）。考場遇到這題考古時以 D 為優先答案。"}, {"id": "crit-06", "lecs": ["crit"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["108-6", "109-8"], "src": "Surgical Critical Care 共筆 第6題", "stem": "What is maintenance of the blood glucose level in the perioperative period is now widely accepted as an appropriate target?", "opts": ["<240 mg/dL", "<180 mg/dL", "<120 mg/dL", "<100 mg/dL"], "ans": [1], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "內分泌系統。血糖控制：150～180 mg/dl。"}], "aiExpl": "根據 NICE-SUGAR 等大型隨機對照試驗與現行 ICU／圍術期指引，血糖控制目標為 **140–180 mg/dL**（即 **< 180 mg/dL**）。若過度嚴格控制（如 81–109 mg/dL，即 <120 或 <100），反而會因為嚴重低血糖（hypoglycemia）風險而顯著增加 90 天死亡率。"}, {"id": "crit-07", "lecs": ["crit"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["112-3"], "src": "Surgical Critical Care 共筆 第7題", "stem": "Following surgery for a perforated appendix with generalized peritonitis and multiple intra-abdominal abscess, a 25-year-old man is admitted to the ICU. On the third postoperative day, he continues to be febrile and has a nasogastric tube. What is the metabolic characteristic seen in him?", "opts": ["A decrease in energy expenditure", "Fat as his primary fuel", "Respiratory quotient of 0.6～0.7", "Proteolysis", "Decreased hepatic synthesis of protein"], "ans": [3], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "腸胃道系統。大手術、受傷或處於緊急狀況造成肌肉量消耗、異化作用增加。"}], "aiExpl": "病患處於嚴重腹膜炎與術後第 3 天（Flow phase / 異化期），高壓力荷爾蒙與細胞激素會引發：\n- 能量消耗**上升**（而非下降，A 錯）。\n- 肌肉蛋白大量分解（**Proteolysis**）以提供胺基酸進行糖質新生與急性期蛋白合成，故 **(D) 正確**。\n- 混合燃料代謝使 RQ 約在 0.8–0.85（純脂肪氧化才為 0.7，B、C 錯）。\n- 肝臟會**增加**急性期反應蛋白（acute phase reactants，如 CRP）的合成（但白蛋白減少），故 (E) 敘述不精確。"}, {"id": "crit-08", "lecs": ["crit"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-3", "115-19"], "src": "Surgical Critical Care 共筆 第8題", "stem": "照顧外科重症病患的呼吸系統問題時，何者錯誤？", "opts": ["若病患呼吸費力，或血氧濃度下降，可先以非侵入性方式治療，如連續正壓呼吸器（CPAP）、高流量氧氣鼻導管（HFNC）", "若非侵入性方式治療，仍無法改善病患呼吸狀況，則考慮插管治療（endotracheal tube intubation），甚至使用葉克膜（ECMO）", "每日口腔清潔，避免產生呼吸器相關引起的肺炎（VAP）", "插管病人應盡量平躺，或頭低腳高的姿勢，幫助改善氧氣濃度", "每日最好將鎮定劑停止，評估病患呼吸能力，並訓練脫離呼吸器"], "ans": [3], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "(D)錯誤，應床頭升高 30 度，頭高腳低。\n(E)正確，中斷鎮靜安眠藥(Sedation)的使用，練習自主呼吸。"}], "aiExpl": "預防呼吸器相關肺炎（VAP bundle）的核心措施包含：\n1. **床頭抬高 30–45 度**（減少胃內容物逆流與吸入性肺炎），絕不可平躺或頭低腳高，故 **(D) 錯誤**。\n2. 每日以 Chlorhexidine 口腔清潔。\n3. 每日中斷鎮靜（Daily sedation interruption）並執行自主呼吸試驗（SBT）以利早日脫離呼吸器。"}, {"id": "crit-09", "lecs": ["crit"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-26", "115-17"], "src": "Surgical Critical Care 共筆 第9題", "stem": "在照顧外科重症病患產生的神經學症狀時，何者正確？", "opts": ["由於病患可能產生 confusion（混亂）及 delirium（譫妄），故應避免家屬探望，以避免對治療產生疑慮", "病患狀況不穩定，應盡量臥床休息，避免移動或復健", "每日執行神經學檢查包括病患的警覺性、對人時地的判斷、四肢活動能力等", "24 小時使用鎮定劑讓病人盡量睡著休息，以免不配合治療", "盡量使用高劑量肌肉鬆弛劑，以免病人躁動或拉扯管路"], "ans": [2], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "(A) 家屬的陪伴，有助病患理解自身情況並提供心理支持\n(B) 盡早進行體能治療：活動、復健，以增快恢復速度。\n(C) 正確，每天實施神經學檢查(neurologic examination)\n(D) 需注意劑量與平衡，以免病患整天昏睡而影響其他活動\n(E) 使用神經肌肉阻斷劑需適量"}], "aiExpl": "ICU 神經系統照護與譫妄預防原則：\n- 應鼓勵家屬陪伴以協助重新定向（reorientation），並提供眼鏡／助聽器（A 錯）。\n- 狀況允許應**早期活動（early mobilization）與復健**（B 錯）。\n- **每日執行神經學檢查**（清醒度、配合度、人時地定向感、四肢肌力）為標準做法，**(C) 正確**。\n- 鎮靜劑應每日中斷（避免 24 小時連續輸注導致蓄積），肌肉鬆弛劑也需適量使用（D、E 錯）。"}, {"id": "crit-10", "lecs": ["crit", "metab"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-31", "115-20"], "src": "Surgical Critical Care 第10題 ＆ 外科病人代謝 第8題", "stem": "重症病患若有敗血症，據 Surviving Sepsis Campaign care bundle，需在三小時內完成的項目，下列哪一個錯誤？", "opts": ["測量乳酸（lactate）濃度", "使用廣效性抗生素", "使用抗生素之後，抽血做細菌培養", "病患血壓低，或是乳酸濃度超過 4 mmol/L，給予 30 mL/kg 的晶體溶液"], "ans": [2], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "(C)使用抗生素前，先行血液培養。"}, {"unit": "外科病人代謝 (Metabolism)", "text": "根據敗血症照護指引，抽血做微生物/細菌培養必須在「使用抗生素之前」完成，以避免影響檢驗結果，故 (C) 錯誤。"}], "aiExpl": "Surviving Sepsis Campaign 3 小時內四大步驟順序與原則：\n1. 測量乳酸（Lactate）。\n2. **給予抗生素「之前」先抽血液培養**（至少兩套、不同部位），否則抗生素會殺死細菌導致培養呈偽陰性，故 **(C) 錯誤**。\n3. 給予廣效性抗生素（培養結果出來後再降階）。\n4. 低血壓或乳酸 ≥ 4 mmol/L 時，給予 **30 mL/kg 晶體溶液**。"}, {"id": "ethics-01", "lecs": ["ethics"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["106"], "src": "臨床外科學與外科倫理 共筆 第1題", "stem": "在下列各神話故事、古蹟及藝術作品中何者可見到現在移植醫學的概念？", "opts": ["中國遠古神話", "埃及人面獅身像", "聖經故事", "畢卡索作品", "以上皆是"], "ans": [4], "expls": [{"unit": "臨床外科學與外科倫理", "text": "（原共筆無詳解）"}], "aiExpl": "外科學歷史緒論中常引用文化與藝術中的「器官／組織置換或拼接」意象來說明人類對移植醫學的早期想像：如中國《列子》扁鵲換心、埃及獅身人面像（異種結合）、聖經亞當肋骨造夏娃、以及畢卡索立體派的重組意象等，故選 **(E) 以上皆是**。"}, {"id": "ethics-02", "lecs": ["ethics"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["103"], "src": "臨床外科學與外科倫理 共筆 第2題", "stem": "下列何者是影響近代外科領域發展重要的關鍵？", "opts": ["止血技術的進步", "止血及麻醉的發展", "抗生素的發明", "感染途徑的了解與感染控制的改進", "以上皆是"], "ans": [4], "expls": [{"unit": "臨床外科學與外科倫理", "text": "（原共筆無詳解）"}], "aiExpl": "近代外科學能從放血與截肢進步到現代精細手術，四大歷史基石缺一不可：**止血（Hemostasis）、麻醉（Anesthesia）、無菌與感染控制（Antisepsis/Infection control）、以及抗生素（Antibiotics）**，故選 **(E) 以上皆是**。"}, {"id": "ethics-03", "lecs": ["ethics"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["100", "101", "102", "104"], "src": "臨床外科學與外科倫理 共筆 第3題", "stem": "下列何項進步與現代外科學的進步有密切關係？", "opts": ["麻醉學", "病理學", "解剖學", "消毒學", "以上皆是"], "ans": [4], "expls": [{"unit": "臨床外科學與外科倫理", "text": "（原共筆無詳解）"}], "aiExpl": "現代外科學的奠基仰賴基礎醫學與臨床技術的全面突破：解剖學（精準定位）、病理學（理解疾病機轉與腫瘤邊界）、麻醉學（無痛與長時間手術）與消毒學（Lister 無菌技術降低術後敗血症），故選 **(E) 以上皆是**。"}, {"id": "ethics-04", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-7"], "src": "臨床外科學與外科倫理 共筆 第4題", "stem": "以下何者「非」外科手術之目的？", "opts": ["診斷", "治療", "改變身體功能與外觀", "以上皆是外科手術之目的"], "ans": [3], "expls": [{"unit": "臨床外科學與外科倫理", "text": "外科是藉由雙手或是器械進入病患的體內，執行診斷、治療、改變身體功能、改善外觀、移除或取代不需要或不想要的組織與外來物的一項醫療專業。"}], "aiExpl": "外科手術的五大核心目的包含：診斷（如切片 biopsy、探查）、治療（切除病灶、修復）、改變身體功能（如減重手術）、改善外觀（美容／重建整形）、以及移除或置換外來物／器官，因此 (A)(B)(C) 皆為外科手術目的，選 **(D)**。"}, {"id": "ethics-05", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-8"], "src": "臨床外科學與外科倫理 共筆 第5題", "stem": "以下何者「非」微創手術之原則？", "opts": ["製造通往體內的通道", "足夠的光源", "清晰放大的影像", "為減少傷口疼痛，即便術中出血難以止血應堅持繼續使用微創傷口"], "ans": [3], "expls": [{"unit": "臨床外科學與外科倫理", "text": "如果術中出血無法控制，可能需要轉換為開放式手術，而不是堅持使用微創手術來止血。"}], "aiExpl": "微創手術（MIS）三要素為：建立通道（trocar/access）、足夠光源（light source）、清晰放大影像（camera/monitor）。然而**病人安全永遠優先於傷口大小**，若遇無法控制的大出血、嚴重沾黏或解剖不清，必須果斷轉為傳統開腹/開胸手術（Conversion to open surgery），切勿硬撐微創，故 **(D) 錯誤**。"}, {"id": "ethics-06", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-9"], "src": "臨床外科學與外科倫理 共筆 第6題", "stem": "下列無菌觀念何者有「誤」？", "opts": ["無菌範圍係指腰部以上，胸部以下", "非無菌物品不可越過無菌物品區，無菌區之邊緣應視為汙染區", "無菌布單若潮濕，仍繼續使用", "滅菌物品或無菌物應儘量避免且儘少暴露於空氣中"], "ans": [2], "expls": [{"unit": "臨床外科學與外科倫理", "text": "無菌物品不可潮濕，以免毛細現象而污染。"}], "aiExpl": "無菌技術基本原則：液體滲透會產生**毛細現象（strike-through contamination）**，將非無菌區的細菌帶入無菌區，因此無菌布單一旦潮濕即視為污染，必須立即更換或覆蓋新的無菌單，不可繼續使用，故 **(C) 錯誤**。"}, {"id": "ethics-07", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-10"], "src": "臨床外科學與外科倫理 共筆 第7題", "stem": "乳房手術屬於何種傷口分類？", "opts": ["清淨傷口 (Clean)", "清淨污染傷口 (Clean-Contaminated)", "污染傷口 (Contaminated)", "骯髒或感染傷口 (Dirty or Infected)"], "ans": [0], "expls": [{"unit": "臨床外科學與外科倫理", "text": "清淨傷口 (Clean)：1. 傷口並非位在呼吸道、消化道、泌尿道、生殖道等；2. 傷口無發炎且緊閉。"}], "aiExpl": "手術傷口四分類：\n- **Class I (Clean)**：未進入呼/消/泌/生殖道、無發炎、無違反無菌原則（如：乳房手術、甲狀腺手術、單純疝氣修補）。\n- **Class II (Clean-Contaminated)**：在控制下進入上述腔道且無明顯溢出（如：選擇性膽囊切除、大腸切除）。\n- **Class III (Contaminated)**：新鮮開放外傷、腸道內容物大量溢出、無菌技術明顯中斷。\n- **Class IV (Dirty/Infected)**：已有化膿、壞死組織或臟器穿孔（如憩室穿孔腹膜炎）。\n乳房手術未進入內腔道且無感染，屬於 **(A) Clean**。"}, {"id": "ethics-08", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-11"], "src": "臨床外科學與外科倫理 共筆 第8題", "stem": "外科手術預防性抗生素之目的「不包含」以下何者：", "opts": ["預防術後手術部位的感染", "預防術後感染的罹病率及死亡率", "減少術後住院時間及費用", "任何手術皆應使用最廣效之抗生素達到預防目的"], "ans": [3], "expls": [{"unit": "臨床外科學與外科倫理", "text": "預防性抗生素使用：「預防術後手術部位的感染、預防術後感染的罹病率及死亡率、減少照顧期間及費用、避免產生抗藥性」。"}], "aiExpl": "預防性抗生素（Prophylactic antibiotics）應選擇**針對該手術部位最常見菌叢的窄效抗生素**（如皮膚切口常用 Cefazolin），於劃刀前 30–60 分鐘內給藥，且術後通常不超過 24 小時。濫用最廣效抗生素會篩選出抗藥性菌株（如 MRSA、VRE）與引發 *C. difficile* 感染，且並非所有清淨手術都需要使用，故 **(D) 錯誤**。"}, {"id": "ethics-09", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["117-2-6"], "src": "臨床外科學與外科倫理 共筆 第9題", "stem": "病患因大腸憩室穿孔合併腹膜炎接受緊急剖腹探查，術中發現腹腔遭糞便污染。依據手術傷口分類（surgical wound classification），此手術屬於何種傷口？", "opts": ["Clean", "Clean-contaminated", "Contaminated", "Dirty"], "ans": [3], "expls": [{"unit": "臨床外科學與外科倫理", "text": "已存在感染、壞死組織或糞便等明顯污染。"}], "aiExpl": "大腸憩室「穿孔合併腹膜炎」且腹腔已有糞便污染，代表術前即存在臟器穿孔與臨床急性感染，完全符合 **Class IV: Dirty / Infected wound** 的定義，故選 **(D)**。（若為術中意外小量溢出腸液但無既有穿孔或發炎，才歸類為 Class III Contaminated。）"}, {"id": "ethics-10", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["117-2-7"], "src": "臨床外科學與外科倫理 共筆 第10題（老師上課未提）", "stem": "接續上題（Dirty 手術傷口），這類傷口的感染機率是？", "opts": ["1-3%", "5-8%", "20-25%", "30-40%", "50-60%"], "ans": [3], "expls": [{"unit": "臨床外科學與外科倫理", "text": "Clean: 1-3%\nClean-contaminated: 5-8%\nContaminated: 15-20%\nDirty: 30-40%"}], "aiExpl": "各類手術傷口的預期手術部位感染率（SSI rate）：\n- Class I (Clean)：1–3%（約 <2%）\n- Class II (Clean-contaminated)：5–8%（約 <10%）\n- Class III (Contaminated)：15–20%（約 15–25%）\n- Class IV (Dirty)：**30–40%**（>30%）\n故選 **(D)**。"}, {"id": "ethics-11", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["117-2-8"], "src": "臨床外科學與外科倫理 共筆 第11題", "stem": "下列何者並非手術傷口相關併發症？", "opts": ["傷口裂開（wound dehiscence）", "切口疝氣（incisional hernia）", "傷口感染（infection）", "傷口血腫（hematoma）", "肺炎（pneumonia）"], "ans": [4], "expls": [{"unit": "臨床外科學與外科倫理", "text": "肺炎屬於術後全身性（肺部）併發症，不是傷口本身的併發症。"}], "aiExpl": "手術傷口局部併發症包括血腫（hematoma）、漿液腫（seroma）、傷口感染（SSI）、傷口裂開（dehiscence）及晚期發生的切口疝氣（incisional hernia）。**(E) 肺炎（pneumonia）**屬於術後呼吸系統全身性併發症，非傷口局部併發症。"}, {"id": "ethics-12", "lecs": ["ethics"], "qtype": "mcq", "status": "現任", "adapt": false, "years": [], "src": "臨床外科學與外科倫理 共筆 第12題", "stem": "下列何者並非 morbidity and mortality（M&M）會議之初衷？", "opts": ["同儕檢討病患照護過程之缺失", "從錯誤和失誤中學習", "公開羞辱或責難當事人", "防止錯誤再次發生", "修正系統性偏差"], "ans": [2], "expls": [{"unit": "臨床外科學與外科倫理", "text": "這不用解釋了吧。"}], "aiExpl": "外科 M&M（併發症與死亡率檢討會議）的核心精神是「**不責難文化（Blame-free / Just culture）**」與系統性品質改善（System-based improvement），透過同儕客觀檢視決策與流程疏失來避免錯誤重演，絕非公開羞辱或追究個人責任，故選 **(C)**。"}, {"id": "peds-01", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["106-31", "107-38", "108-21", "109-35", "112-5", "114-25"], "src": "Pediatric Surgery 共筆 第1題", "stem": "一個體重為 25 公斤重的兒科病患，因手術的原因需要禁食，沒有發燒，也沒有引流管，估計一天基本的靜脈水分給予應該是多少？", "opts": ["500 ml/day", "1000 ml/day", "1600 ml/day", "2500 ml/day", "3000 ml/day"], "ans": [2], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "目前臨床指引遵循 1957 年提出的 Holliday-Segar Method (100-50-20 rule)：\n25 公斤重的寶寶拆成「前 10 kg」+「中間 10 kg」+「其餘 5 kg」，共需要 100 * 10 + 50 * 10 + 20 * 5 = 1600 ml/day 的靜脈輸液。"}], "aiExpl": "使用 **Holliday-Segar 公式（4-2-1 法則或 100-50-20 法則）**計算兒童每日基礎維持輸液量：\n- 前 10 kg：100 mL/kg/day → 10 × 100 = 1000 mL\n- 次 10 kg：50 mL/kg/day → 10 × 50 = 500 mL\n- 其餘體重（25 - 20 = 5 kg）：20 mL/kg/day → 5 × 20 = 100 mL\n- 總計：1000 + 500 + 100 = **1600 mL/day**，故選 **(C)**。"}, {"id": "peds-02", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["106-33", "107-40", "108-23", "109-45", "112-15", "114-4", "115-6"], "src": "Pediatric Surgery 共筆 第2題", "stem": "Meckel’s diverticulum 所謂的「rule of 2」，其中兩種異位黏膜（heterotopic mucosa）是指哪兩種組織？", "opts": ["胃及肝臟", "胃及胰臟", "胃及血管瘤", "胃及腎臟", "肝臟及胰臟"], "ans": [1], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "梅克爾憩室 (Meckel's diverticulum) 為卵黃管（omphalo-mesenteric duct）退化不全所致。Rules of 2：約佔總人口 2%、離迴盲瓣約 2 英尺、長度約 2 英寸、常於 2 歲前出現症狀、憩室內常見 2 種異位性黏膜組織（胃黏膜組織及胰臟黏膜組織）。"}], "aiExpl": "Meckel's diverticulum 的經典 **Rule of 2s**：\n- 盛行率約 **2%** 人口\n- 距離迴盲瓣（ileocecal valve）約 **2 feet**\n- 長度約 **2 inches**\n- 好發於 **2 歲**前出現症狀（無痛性血便）\n- 男女比約 **2:1**\n- 含 **2 種異位組織**：最常見為**胃黏膜（gastric mucosa，分泌胃酸導致鄰近迴腸潰瘍出血，可用 Tc-99m Meckel scan 偵測）**與**胰臟組織（pancreatic tissue）**，故選 **(B)**。"}, {"id": "peds-03", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["106-30", "107-37", "108-20", "109-27", "112-27", "114-8", "115-39"], "src": "Pediatric Surgery 共筆 第3題", "stem": "有關兒童急性闌尾炎的描述下列何者為非？", "opts": ["好發在嬰幼兒", "主訴常為發燒及腹痛", "抽血檢查可以發現白血球與發炎指數上升", "腹部超音波或電腦斷層影像檢查有助於確定診斷", "闌尾切除手術是最理想的治療方式"], "ans": [0], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "(A) 嬰幼兒的闌尾炎很少見，急性闌尾炎最常發生的族群為 (1) 6–18 歲的學齡兒童 (2) 青壯年。"}], "aiExpl": "兒童急性闌尾炎最常發生在**學齡兒童與青少年（6–18 歲）**，在嬰幼兒（< 2–5 歲）相對少見（但嬰幼兒一旦發生，因不會表達且大網膜發育未全，穿孔率極高），故 **(A)「好發在嬰幼兒」為錯誤敘述**。"}, {"id": "peds-04", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["106-28", "108s-18", "109-9", "112-30", "114-16", "115-38"], "src": "Pediatric Surgery 共筆 第4題", "stem": "有關嬰幼兒腹股溝的疾病敘述，何者為非？", "opts": ["新生兒陰囊水腫不用立即手術，可以觀察到一歲以後", "新生兒疝氣不用立即手術，可以觀察到一歲以後", "新生兒睪丸未降不用立即手術，可以觀察到一歲以後", "早產兒容易發生腹股溝疝氣和睪丸未降等問題"], "ans": [1], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "腹股溝疝氣分小洞(陰囊水腫)跟大洞(箝頓性疝氣)，箝頓性疝氣會使腸道卡在疝氣囊裡，血液無法順利運輸，造成器官組織缺血壞死，要緊急開刀。"}], "aiExpl": "新生兒的開放性鞘狀突（patent processus vaginalis）：\n- **陰囊水腫（Hydrocele）**與**隱睪症（Undescended testis）**在一歲前有自行消退或下降的機會，可先觀察（隱睪症一般建議於 6–12 個月後若未下降再手術）。\n- 但**新生兒腹股溝疝氣（Inguinal hernia）不會自行癒合，且嬰幼兒發生箝頓（incarceration）與腸壞死的風險極高**，一經診斷應**盡快安排手術修補**，不可觀察到一歲以後，故 **(B) 錯誤**。"}, {"id": "peds-05", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["106-32", "107-39", "108-22", "112-36", "114-9"], "src": "Pediatric Surgery 共筆 第5題", "stem": "下列何者手術中監測設備，不屬於小兒外科全身麻醉的常規項目？", "opts": ["心電圖", "血氧偵測", "吐氣中之二氧化碳", "中央靜脈壓力", "體溫"], "ans": [3], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "美國兒科學會／ASA 常規監測包含 ECG、Pulse oximeter、ETCO2、NIBP 與體溫（小兒體表面積比例大極易失溫）。"}], "aiExpl": "全身麻醉標準非侵入性常規監測（ASA standard monitors）包含：**心電圖（ECG）、血氧飽和度（SpO2）、呼氣末二氧化碳（ETCO2）、非侵入性血壓、以及體溫**（嬰幼兒極易低體溫）。**中央靜脈壓力（CVP）**屬於侵入性監測，僅用於重大手術、大量失血或血流動力學不穩定病患，非一般常規項目，故選 **(D)**。"}, {"id": "peds-06", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["106-29", "107-36", "108-19", "108s-26", "109-18", "112-29", "114-32"], "src": "Pediatric Surgery 共筆 第6題", "stem": "下列何者必須立即手術？", "opts": ["睪丸扭轉", "中腸扭轉", "無法復位之箝頓性疝氣", "手術後大出血", "以上皆是"], "ans": [4], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "需要緊急開刀項目：嵌頓性疝氣、睪丸扭轉、中腸扭轉。"}], "aiExpl": "四者皆為小兒外科急症：\n- **睪丸扭轉（Testicular torsion）**：黃金搶救時間 4–6 小時內，否則睪丸缺血壞死。\n- **中腸扭轉（Midgut volvulus）**：腸系膜上動脈扭轉阻斷，數小時內可致全小腸壞死。\n- **無法復位之箝頓性疝氣**：腸道／性腺缺血壞死風險。\n- **術後大出血**：危及生命之低血容休克。\n故選 **(E) 以上皆是**。"}, {"id": "cvs-01", "lecs": ["cvs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第1題", "stem": "開心手術中，心跳停止時一般均由升主動脈之近段灌注心肌保護液，而心肌保護液主要的成分是含有高濃度的下列何種離子？", "opts": ["鈉離子", "氯離子", "氫離子", "鉀離子", "鈣離子"], "ans": [3], "expls": [{"unit": "心臟血管手術概論", "text": "心肌保護液為高濃度鉀離子。"}], "aiExpl": "心肌保護液（Cardioplegia solution）含有高濃度**鉀離子（K⁺，通常 15–30 mEq/L）**，藉由降低細胞膜內外鉀離子濃度梯度，使心肌細胞膜去極化並停留在舒張期（diastolic arrest），大幅降低心肌氧耗量以保護心肌，故選 **(D)**。"}, {"id": "cvs-02", "lecs": ["cvs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第2題", "stem": "Which of the following conditions is/are uncommon with biologic tissue valves?", "opts": ["Infection", "Anticoagulation complication", "Calcific degeneration", "Insufficiency", "All of above are right"], "ans": [1], "expls": [{"unit": "心臟血管手術概論", "text": "生物性瓣膜只要吃抗凝血劑三個月，故 Anticoagulation complication 不常見。"}], "aiExpl": "人工心臟瓣膜比較：\n- **機械性瓣膜（Mechanical valve）**：極耐用，但血栓風險高，需**終生服用 Warfarin**，因此抗凝血劑相關出血併發症（Anticoagulation complication）較常見。\n- **生物組織瓣膜（Bioprosthetic / Tissue valve）**：僅需術後短期（約 3 個月）抗凝血治療，不需終生抗凝血，故 **(B) 抗凝血併發症不常見**；但其缺點是容易隨時間發生**鈣化退化（Calcific degeneration）**與瓣膜閉鎖不全（Insufficiency），壽命約 10–15 年。"}, {"id": "cvs-03", "lecs": ["cvs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第3題", "stem": "冠狀動脈繞道時使用的自體材質中，何者長期通透率（Long term patency rate）高？", "opts": ["大隱靜脈 (Great Saphenous v.)", "左側內胸動脈 (Internal Thoracic (Mammary) a., LIMA)", "右側內胸動脈 (Internal Thoracic (Mammary) a., RIMA)", "橈動脈 (Radial a.)", "右胃大網動脈 (Right Gastroepiploic a.)"], "ans": [1], "expls": [{"unit": "心臟血管手術概論", "text": "左側 IMA 可以用 in-situ 方式進行，通透率會比右側 IMA (free-graft) 高。"}], "aiExpl": "冠狀動脈繞道手術（CABG）黃金標準為**左側內胸動脈（LIMA）原位吻合（in-situ）至左前降枝（LAD）**，10 年通暢率高達 **90–95%**，顯著優於橈動脈（70–80%）與大隱靜脈（50–60%）。RIMA 若作 free graft 或跨中線吻合，解剖距離與操作難度較高，首選仍是 **(B) LIMA**。"}, {"id": "cvs-04", "lecs": ["cvs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第4題", "stem": "主動脈瓣膜手術適應症下列何者為非？", "opts": ["主動脈狹窄且有心衰竭、暈厥、或胸痛等症狀", "主動脈瓣狹窄，其壓力差大於 50 mmHg，瓣膜面積小於 1.0 cm²，左心室逐漸肥大或擴大", "置換生物組織瓣膜退化且功能異常", "閉鎖不全，左心室擴大且心室收縮功能正常", "主動脈瓣膜感染無法以抗生素完全控制"], "ans": [3], "expls": [{"unit": "心臟血管手術概論", "text": "這題答案給 D 但小編覺得是 E，題目太久遠，應該是 108 級之前的。要知道的是，換瓣膜的適應症是心臟瓣膜狹窄(stenosis)或閉合不全(regurgitation)。"}], "aiExpl": "【AI 釐清共筆疑問】官方答案 **(D) 是正確的（即非手術適應症）**，共筆小編誤以為 E 不是適應症：\n- 主動脈瓣閉鎖不全（AR）若「**無症狀且左心室收縮功能正常（LVEF 正常）**」，在未達重度或左心室尚未過度擴大失代償前，通常可先藥物追蹤觀察，並非立即手術的絕對適應症，故 (D) 為非。\n- 相對地，(E) 感染性心內膜炎若**抗生素治療無法控制**（持續敗血症、心衰竭、膿瘍或大贅生物），反而是明確的急診／早期手術適應症！"}, {"id": "cvs-05", "lecs": ["cvs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第5題", "stem": "實施瓣膜置換手術時置換瓣膜之選擇何者為非？", "opts": ["30 歲男性風濕性二尖瓣膜狹窄選用機械型瓣膜優先", "28 歲女性主動脈瓣狹窄考慮服用抗凝血劑可能產生胎兒病變及死亡可選用生物組織型瓣膜", "76 歲男性同時罹患老年性癡呆選用生物組織型瓣膜優先", "主動脈瓣狹窄瓣膜修補術，效果不佳，幾乎已完全被置換術取代", "選用生物組織型瓣膜必須長期服用抗凝血劑"], "ans": [4], "expls": [{"unit": "心臟血管手術概論", "text": "(E) 生物性瓣膜只要吃抗凝血劑三個月。"}], "aiExpl": "選擇瓣膜大原則：年輕人（耐用度需求高）選機械瓣膜，但**育齡婦女擬懷孕（Warfarin 具致畸胎性）**、高齡（>65-70 歲）或無法配合服藥／出血風險高者（如失智症），優先選**生物組織型瓣膜**。生物瓣膜僅需術後短期抗凝血約 3 個月，不需終生服用，故 **(E) 錯誤**。"}, {"id": "cvs-06", "lecs": ["cvs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第6題", "stem": "心導管手術在目前已有逐漸取代傳統開心手術之趨勢，下列各種先天性心臟病目前皆有以心導管手術治癒之病例，何者除外？", "opts": ["心房中隔缺損 (ASD)", "心室中隔缺損 (VSD)", "動脈導管存開症 (PDA)", "法洛氏四合群症 (ToF)"], "ans": [3], "expls": [{"unit": "心臟血管手術概論", "text": "可用心導管「檢查」是否有法洛氏四聯症，不過尚無法用心導管執行開心手術。\nFALLOT'S TETRALOGY 四種異常：VSD、主動脈跨位、右心室出口阻塞、右心室肥大。"}], "aiExpl": "單純的 **ASD（第 II 型）、PDA、部分膜周或肌部 VSD** 目前皆可利用心導管放置關閉器（occluder/coil）根治；但**法洛氏四合群症（Tetralogy of Fallot, ToF）**包含四種複合結構異常（VSD、肺動脈狹窄／RVOT 阻塞、主動脈跨位、右心室肥大），必須透過外科開心手術進行完全矯正（total correction），無法單靠心導管治癒，故選 **(D)**。"}, {"id": "cvs-07", "lecs": ["cvs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第7題", "stem": "Which nerve could be injured when open the pericardium during operation?", "opts": ["Phrenic nerve", "Recurrent laryngeal nerve", "Vagus nerve", "Sympathetic nerve"], "ans": [0], "expls": [{"unit": "心臟血管手術概論", "text": "phrenic nerve 離心臟較近。"}], "aiExpl": "左右**膈神經（Phrenic nerve，源自 C3–C5）**貼著心包膜（fibrous pericardium）兩側下行至橫膈膜，因此在心臟手術打開或切除心包膜（或冰敷心臟時）最容易受傷，導致術後同側橫膈膜麻痺／抬高，故選 **(A)**。"}, {"id": "cvs-08", "lecs": ["cvs"], "qtype": "num", "status": "現任", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第8題（對應選擇題第18題）", "stem": "甲型主動脈剝離屬於急診室急症，請問若未經手術治療，其死亡率每小時上升 ____ %？（請輸入數字）", "numAns": ["1"], "unitLabel": "%", "expls": [{"unit": "心臟血管手術概論", "text": "一小時上升 1%。"}], "aiExpl": "Stanford Type A（甲型）主動脈剝離涉及升主動脈，極易發生心包膜填塞（tamponade）、急性主動脈瓣逆流、心肌梗塞或破裂。若未緊急手術，發病後前 48 小時死亡率以**每小時約 1%（1–2%）**的速度急劇上升。"}, {"id": "cvs-09", "lecs": ["cvs"], "qtype": "num", "status": "現任", "adapt": false, "years": [], "src": "心臟血管手術概論 共筆 第9題（對應選擇題第19題）", "stem": "腹主動脈瘤直徑幾公分以上須手術治療？（請輸入數字）", "numAns": ["5", "5.0", "5.5"], "unitLabel": "cm", "expls": [{"unit": "心臟血管手術概論", "text": "胸 6 腹 5。"}], "aiExpl": "依本課程標準口訣「**胸 6 腹 5**」：胸主動脈瘤直徑 ≥ 6 cm、**腹主動脈瘤直徑 ≥ 5 cm**（部分西方指引為男性 ≥ 5.5 cm、女性 ≥ 5.0 cm，台灣考題標準為 **5 cm**），或半年內擴大 > 0.5 cm、有症狀／破裂徵象時，即須考慮手術或血管內支架（EVAR）治療。"}, {"id": "cvs-10", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "AI 簡答改為選擇題", "years": ["110-1"], "src": "心臟血管手術概論 共筆 第12題（原為簡答題）", "stem": "【AI 簡答改編選擇題】關於冠狀動脈繞道手術（CABG）常用自體血管之十年暢通率（10-year patency rate），下列何者正確？", "opts": ["內乳動脈（IMA）約 90% > 橈動脈（Radial a.）約 70–80% > 大隱靜脈（GSV）約 50–60%", "大隱靜脈（GSV）約 90% > 內乳動脈（IMA）約 70–80% > 橈動脈（Radial a.）約 50–60%", "橈動脈（Radial a.）約 90% > 內乳動脈（IMA）約 70–80% > 大隱靜脈（GSV）約 50–60%", "三種血管的十年暢通率皆相同，約 70–80%"], "ans": [0], "expls": [{"unit": "心臟血管手術概論", "text": "冠狀動脈繞道手術（方法：鋸開胸骨打開胸腔，並使用自體血管做繞道）：\n- 靜脈 Great saphenous vein：十年通暢率 50-60％（適合老人、急診）\n- 動脈 Internal mammary a.：In situ（原位移植），十年通暢率 90％（最佳）\n- 動脈 Radial a.：十年通暢率 70-80％\n- 動脈 gastroepiploic a.：鮮少使用"}], "aiExpl": "本題由 110-1 簡答題改編。動脈血管因能承受動脈高壓與內皮一氧化氮分泌較多，長期通暢率遠優於靜脈（靜脈易發生內膜增生與動脈粥狀硬化）。10 年通暢率排名：**內乳動脈（IMA, ~90%）> 橈動脈（Radial a., 70–80%）> 大隱靜脈（GSV, 50–60%）**，故選 **(A)**。"}, {"id": "cvs-11", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "AI 簡答改為選擇題", "years": ["111-2"], "src": "心臟血管手術概論 共筆 第13題（原為簡答題）", "stem": "【AI 簡答改編選擇題】關於人工心肺機（Cardiopulmonary bypass）的組成與建立，下列敘述何者錯誤？", "opts": ["核心裝置包含儲血槽（reservoir）、氧合器（oxygenator）、幫浦（pump）與保溫器（heat exchanger）", "靜脈導管通常置放於右心房，或上、下腔靜脈（SVC / IVC）各放一根引流缺氧血", "動脈導管通常接在升主動脈（ascending aorta），將含氧血打回體循環", "主動脈鉗（aortic clamp）是人工心肺機體外循環機器的核心組件，負責將缺氧血變成含氧血"], "ans": [3], "expls": [{"unit": "心臟血管手術概論", "text": "組成：保溫器 heat exchanger、人工肺 oxygenator、儲血槽 reservoir、人工心 pump。\n建立：將動脈導管接在升主動脈，將靜脈導管接在右心房或者是 SVC、IVC 各一根，用主動脈鉗將主動脈夾住，在主動脈弓注射心臟麻痺液。病人的缺氧血運輸到機器，將缺氧血變成含氧血，再運輸回病患體內。"}], "aiExpl": "本題由 111-2 簡答題改編。體外循環人工心肺機四大核心組件為：**Reservoir（儲血槽）、Oxygenator（人工肺/氧合器）、Pump（人工心/幫浦）、Heat exchanger（保溫器）**。\n主動脈鉗（Aortic cross-clamp）是手術器械，用來夾住升主動脈將心臟與體循環隔離以便灌注心肌保護液，**並非**心肺機本體組件，更不負責氧合（氧合是 Oxygenator 的工作），故 **(D) 錯誤**。"}, {"id": "cvs-14", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-9"], "src": "心臟血管手術概論 共筆 第14題", "stem": "何謂左心室輔助器（LVAD）？", "opts": ["由左心房或左心室將血液引流出，再將血流由升主動脈打入身體的循環輔助器", "嚴重主動脈逆流的病患無法安裝", "除了作為等待心臟移植的輔助器之外，亦可能當成治療已衰竭的心臟的終極療法（destination therapy）", "以上皆是"], "ans": [3], "expls": [{"unit": "心臟血管手術概論", "text": "恩…就這樣以上皆是。"}], "aiExpl": "LVAD（Left Ventricular Assist Device）將血液從左心室心尖（或左心房）引出並泵入升主動脈以分擔左心室負荷：\n- 若有**嚴重主動脈瓣逆流（AR）**，打入升主動脈的血會直接倒流回左心室造成無效循環，故為禁忌症（除非同時修補或置換瓣膜）。\n- 適應症涵蓋 Bridge to recovery、Bridge to transplant（BTT）及 **Destination therapy（DT，終極治療）**，故選 **(D) 以上皆是**。"}, {"id": "cvs-15", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-12"], "src": "心臟血管手術概論 共筆 第15題", "stem": "ECMO 的適應症下列何者為非？", "opts": ["使用藥物仍無法穩定的心因性休克", "急性呼吸窘迫症候群", "無法以藥物矯正的心室顫動", "敗血性休克"], "ans": [3], "expls": [{"unit": "心臟血管手術概論", "text": "ECMO 主要處理心臟衰竭與呼吸衰竭的病人。(D) 敗血性休克為敗血症嚴重的病人，治療方法有 antibiotics、vasopressor、支持性療法，或手術移除感染源。"}], "aiExpl": "ECMO（葉克膜）主要提供**心臟（VA-ECMO）或肺臟（VV-ECMO）**的機械循環與氣體交換支持，適用於心因性休克、難治性 ARDS、ECPR（如頑固性心室顫動）。**單純分佈性／敗血性休克（Septic shock）**核心問題是周邊血管擴張與感染源未除，應使用抗生素、輸液與升壓劑（NE），並非 ECMO 常規適應症（除非合併嚴重敗血性心肌病變），故選 **(D)**。"}, {"id": "cvs-16", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-26"], "src": "心臟血管手術概論 共筆 第16題", "stem": "下列器官何者為舒張壓灌注？", "opts": ["心臟", "大腦", "小腦", "上肢"], "ans": [0], "expls": [{"unit": "心臟血管手術概論", "text": "心臟是特別的器官，舒張期才是心肌才會得到灌流的時機。"}], "aiExpl": "全身多數器官主要在收縮期（systole）獲得動脈灌流；唯獨**心臟（尤其左心室心肌）**在收縮期時心肌強力收縮壓迫冠狀動脈壁內血管，阻斷血流，因此必須靠**舒張期（diastole）**主動脈瓣關閉後的舒張壓（DBP - LVEDP）來灌注冠狀動脈，故選 **(A)**。"}, {"id": "cvs-17", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-11", "115-25"], "src": "心臟血管手術概論 共筆 第11題 ＆ 第17題", "stem": "人工心肺機包含下列哪些裝置？\n甲、heat exchanger　乙、aortic clamp　丙、pump　丁、oxygenator", "opts": ["甲+乙+丙", "乙+丙+丁", "甲+乙+丁", "甲+丙+丁"], "ans": [3], "expls": [{"unit": "心臟血管手術概論", "text": "第11題：保溫器 heat exchanger、氧合器 oxygenator、儲血槽 reservoir、人工心 pump。\n第17題：Aortic clamp 主動脈夾是心臟手術中用來夾住主動脈並將體循環與心臟流出道分開的器械。"}], "aiExpl": "人工心肺機體外循環迴路的核心組件為：**保溫器（heat exchanger）、幫浦（pump）、氧合器（oxygenator）與儲血槽（reservoir）**。乙、aortic clamp（主動脈夾）是外科醫師用來夾閉升主動脈的手術器械，不屬於人工心肺機裝置，故選 **(D) 甲+丙+丁**。"}, {"id": "cvs-18", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-12", "115-21"], "src": "心臟血管手術概論 共筆 第18題", "stem": "甲型主動脈剝離屬於外科急症，請問若未手術治療，死亡率可高達多少？", "opts": ["每小時增加 1%", "每小時增加 0.5%", "每小時增加 2%", "每小時增加 10%"], "ans": [0], "expls": [{"unit": "心臟血管手術概論", "text": "可以參考第 8 題（每小時上升 1%）。"}], "aiExpl": "Stanford Type A（DeBakey Type I & II）主動脈剝離因累及升主動脈，未手術治療前 48 小時死亡率約**每小時增加 1%**（24 小時約 25%、48 小時約 50%），必須立即緊急手術置換升主動脈。"}, {"id": "cvs-19", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-17", "115-23"], "src": "心臟血管手術概論 共筆 第19題", "stem": "腹主動脈瘤幾公分以上須手術治療？", "opts": ["6 cm-in-diameter", "5 cm-in-diameter", "6 cm-in-length", "5 cm-in-length"], "ans": [1], "expls": [{"unit": "心臟血管手術概論", "text": "胸主動脈瘤 6cm 以上，腹主動脈瘤 5cm 以上。"}], "aiExpl": "評估主動脈瘤破裂風險與手術適應症是看「**最大直徑（diameter）**」而非長度（length）：腹主動脈瘤（AAA）達 **5 cm-in-diameter** 以上、胸主動脈瘤達 6 cm-in-diameter 以上即建議手術或支架治療，故選 **(B)**。"}, {"id": "cvs-20", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-22", "115-22"], "src": "心臟血管手術概論 共筆 第20題", "stem": "葉克膜維生系統置入術的適應症，下列何者為非？", "opts": ["post-myocardial infarction cardiogenic shock", "ARDS", "uncontrolled septic shock", "bridge for heart transplantation"], "ans": [2], "expls": [{"unit": "心臟血管手術概論", "text": "敗血性休克，見 15。"}], "aiExpl": "與第 15 題相同考點（英文版）：ECMO 適用於心肌梗塞後心因性休克、重度 ARDS、心臟移植前過渡（bridge to transplant）；而 **uncontrolled septic shock**（無法控制的敗血性休克）屬血管擴張性休克且伴隨嚴重菌血症，並非 ECMO 標準適應症，故選 **(C)**。"}, {"id": "cvs-21", "lecs": ["cvs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-33", "115-24"], "src": "心臟血管手術概論 共筆 第10題 ＆ 第21題", "stem": "冠狀動脈繞道手術的繞道血管如下：甲、內乳動脈　乙、大隱靜脈　丙、橈動脈，請問十年通暢率下列何者為對？", "opts": ["甲>丙>乙", "乙>甲>丙", "甲>乙>丙", "丙>乙>甲"], "ans": [0], "expls": [{"unit": "心臟血管手術概論", "text": "第10題：internal mammary a.(90%) > radial a.(70-80%) > great saphenous v.(50%)。\n第21題：考到爛了，見 12。"}], "aiExpl": "十年通暢率：**甲、內乳動脈（~90%）> 丙、橈動脈（70–80%）> 乙、大隱靜脈（50–60%）**，故選 **(A)**。"}, {"id": "wound-01", "lecs": ["wound", "prs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["112-1", "114-2"], "src": "Wound Healing 第1題 ＆ Plastic and Reconstructive Surgery 第1題", "stem": "Which one of the following statements is true?", "opts": ["Wound closure types are divided into primary, secondary, and tertiary repair.", "In primary repair, the wounds are sealed immediately with simple suturing.", "Secondary closure involves no active intent to seal the wound.", "All of the above statements are true."], "ans": [3], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "連續兩年老師都沒講的概念，沒關係還是看一下：\n(A) 正確，Wound closure 可以被分成 primary, secondary, and tertiary repair 三級\n(B) 正確，Primary：簡單直接縫合，dry dressing 就可\n(C) 正確，Secondary closure：傷口大，但沒有很深，利用自行癒合。利用 wet-to-dry dressing，不用立即縫合"}, {"unit": "整形與重建外科 (PRS)", "text": "(A) 分級和今年教的有點落差，看看就好。\n初級癒合 Primary healing，是受傷後馬上縫起來的癒合；次級癒合 Secondary healing：傷口較小，不縫，讓他自己長！"}], "aiExpl": "傷口閉合（Wound closure）三種經典分類：\n- **Primary intention（一期癒合）**：乾淨傷口立即直接縫合，疤痕最小。\n- **Secondary intention（二期癒合）**：開放傷口不縫合，靠肉芽組織增生與傷口收縮自行癒合（如感染或組織缺損大的傷口）。\n- **Tertiary intention（三期／延遲一期癒合）**：先開放清創觀察數日確定無感染後再縫合。\n故三項敘述皆正確，選 **(D)**。"}, {"id": "wound-02", "lecs": ["wound"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-4", "114-30"], "src": "Wound Healing 共筆 第2題", "stem": "Which one of the following statements is true?", "opts": ["Wound repair is the effort of injured tissues to restore their normal function and structural integrity after injury.", "Regeneration is perfect restoration of the preexisting tissue architecture without scar formation", "Human skin wound down to dermis is mainly repaired by scar.", "All of the above statements are true."], "ans": [3], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "考傷口修補 wound repair 和再生 regeneration 的差別：\n(A) 正確\n(B) 正確，Regeneration 不會產生疤痕\n(C) 正確，真皮層主要進行的是 wound repair，會產生疤痕"}], "aiExpl": "**Regeneration（再生）**是指完全恢復原本組織結構且不留疤痕（如表皮淺層傷口、肝臟、骨骼、胚胎組織）；一旦皮膚傷口深及**真皮層（dermis）**，人類皮膚無法完全再生，必須透過纖維化與膠原蛋白沉積進行 **Wound repair（修補）**，必然會形成疤痕。三者皆正確，選 **(D)**。"}, {"id": "wound-03", "lecs": ["wound"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["112-5"], "src": "Wound Healing 共筆 第3題", "stem": "Which of the following is true regarding the inflammatory response following traumatic injury?", "opts": ["There is an acute proinflammatory response caused by stimulation of the adaptive immune system.", "There is an anti-inflammatory response that leads to a return to homeostasis accompanied suppression of the innate immune system.", "The degree of inflammation is proportional to injury severity.", "Systemic inflammation following trauma is related to the immune response to microbes."], "ans": [2], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "(A) 急性促發炎反應是由巨噬細胞、嗜中性球、補體系統參與，為先天免疫系統 (innate immune system)，而非後天免疫。\n(B) CARS 並非單純抑制先天免疫，而是更複雜的平衡調節。\n(C) 正確，傷口越嚴重發炎反應就會越強。\n(D) 全身性發炎不一定與微生物有關（如無菌創傷釋放 DAMPs）。"}], "aiExpl": "創傷後的急性發炎反應：\n- 由**先天免疫（innate immunity）**主導（DAMPs 活化巨噬細胞、嗜中性球、補體），非後天免疫（A 錯）。\n- 抗發炎反應（CARS）是為了恢復免疫平衡而非單純抑制先天免疫（B 錯）。\n- 發炎強度與**組織損傷的嚴重程度成正比**，**(C) 正確**。\n- 無菌性創傷（無微生物）同樣會引發全身性發炎反應（SIRS），故 (D) 錯。"}, {"id": "wound-04", "lecs": ["wound"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-16", "114-7"], "src": "Wound Healing 共筆 第4題", "stem": "About abnormal wound healing, which one of the following statements is true?", "opts": ["The amount of tissue lost or damaged will not affect wound healing.", "Location on the body will not affect wound healing.", "The greater the insult, the longer the reparative process and the greater the amount of residual scar", "Hypertrophic scar is scar growing beyond the original wound margin."], "ans": [2], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "(A) 錯誤，傷口大小跟嚴重程度會影響復原狀況。\n(B) 錯誤，傷口部位的血流循環與張力會影響復原。\n(C) 正確，受傷越嚴重，修復時間越長，且殘留疤痕也更大。\n(D) 錯誤，Hypertrophic scar 不會超過傷口範圍，Keloid 才會。"}], "aiExpl": "組織缺損量、部位血循與皮膚張力皆會影響傷口癒合；受傷越深越廣，修復期越長且殘留疤痕越明顯（**C 正確**）。注意區分：**Hypertrophic scar（肥厚性疤痕）局限於原傷口邊界內**且常隨時間消退；**Keloid（蟹足腫）才會超出原傷口邊界**且不消退。"}, {"id": "wound-05", "lecs": ["wound"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-19", "114-10"], "src": "Wound Healing 共筆 第5題", "stem": "Which one of the following statements is true?", "opts": ["The three phases of wound healing are inflammation, proliferation, and regeneration.", "During the immediate reaction of the tissue to injury, hemostasis and inflammation occur.", "The inflammation stage is characterized by the formation of granulation tissue.", "Epithelialization is mainly occurred in regeneration stage."], "ans": [1], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "(A) 錯誤，三個過程應該是 inflammation, proliferation, maturation (remodeling)。\n(B) 正確，受傷後立即進行止血跟發炎反應。\n(C) 錯誤，granulation tissue 是在 proliferative phase。\n(D) 錯誤，Epithelialization 是在 proliferative phase。"}], "aiExpl": "傷口癒合三階段依序為：**1. Inflammation（含 hemostasis）→ 2. Proliferation（肉芽組織形成、血管新生、上皮化 epithelialization、膠原蛋白沉積）→ 3. Maturation / Remodeling（重塑期）**。並無所謂 regeneration stage，故 **(B) 正確**。"}, {"id": "wound-06", "lecs": ["wound", "prs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["110", "114-6", "115-1"], "src": "Wound Healing 第6題 ＆ Plastic and Reconstructive Surgery 第4題", "stem": "有關傷口癒合的生理過程順序以下何者為是？", "opts": ["重塑(remodeling)期 -> 增生(proliferation)期 -> 發炎(inflammation)期", "發炎(inflammation)期 -> 增生(proliferation)期 -> 重塑(remodeling)期", "重塑(remodeling)期 -> 增生(proliferation)期 -> 發炎(inflammation)期", "重塑(remodeling)期 -> 發炎(inflammation)期 -> 增生(proliferation)期"], "ans": [1], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "傷口癒合三階段：發炎(inflammation)期 → 增生(proliferation)期 → 重塑(remodeling)期。"}, {"unit": "整形與重建外科 (PRS)", "text": "發炎期（數分鐘至數天：血管收縮擴張、血小板凝血、嗜中性球/巨噬細胞清除壞死組織）→ 增生期（數天至數週：纖維母細胞、膠原蛋白、血管新生、肉芽組織、上皮遷移）→ 重塑期（數週至數年：膠原交聯重組）。"}], "aiExpl": "傷口癒合三階段標準順序：**發炎期（Inflammation）→ 增生期（Proliferation）→ 重塑期（Remodeling / Maturation）**，故選 **(B)**。"}, {"id": "wound-07", "lecs": ["wound", "prs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["110", "114-14", "115-5"], "src": "Wound Healing 第7題 ＆ Plastic and Reconstructive Surgery 第8題", "stem": "下列敘述何者為是？", "opts": ["蟹足腫(keloid)發生的時間通常比肥厚性疤痕(hypertrophic scar)來得早", "肥厚性疤痕容易會增生超出一開始受傷的範圍", "蟹足腫常發生在耳垂(earlobe)、上唇(upper lip)及前胸(sternal)等處", "目前治療上不包含局部類固醇注射(intralesional steroid injection)"], "ans": [2], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "(A) 錯誤，肥厚性疤痕較早產生\n(B) 錯誤，肥厚性疤痕不會超過原本的範圍，那是蟹足腫特色\n(C) 正確，蟹足腫常發生在這些位置\n(D) 錯誤，類固醇可以用來第一線治療肥厚性疤痕與較小的蟹足腫"}, {"unit": "整形與重建外科 (PRS)", "text": "蟹足腫發生時間通常較晚（數月甚至更久）；肥厚性疤痕發生較早（數週內）且局限於傷口範圍內；局部類固醇注射為兩者常用第一線治療。"}], "aiExpl": "肥厚性疤痕 vs. 蟹足腫：\n- **時間**：肥厚性疤痕較早出現（數週內），蟹足腫較晚（數月後）且不會自行消退。\n- **範圍**：肥厚性疤痕**不超過**原傷口邊界；蟹足腫會**超過**原傷口邊界。\n- **好發部位**：蟹足腫好發於前胸（sternal）、肩膀、耳垂、上唇、下頷（與皮膚張力及遺傳體質有關），故 **(C) 正確**。\n- **治療**：局部類固醇注射（Intralesional triamcinolone）為第一線治療之一。"}, {"id": "wound-08", "lecs": ["wound"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["115-36"], "src": "Wound Healing 共筆 第8題", "stem": "Which one of the following statements is wrong?", "opts": ["Wound repair is the effort of injured tissues to restore their normal function and structural integrity after injury.", "Regeneration is perfect restoration of the preexisting tissue architecture without scar formation", "Human skin wound down to dermis is mainly repaired by scar.", "No human tissue can be restored perfectly without scar formation."], "ans": [3], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "(D) 錯誤，胚胎組織和骨頭、肝臟可以行 Regeneration，不產生疤痕，完美回復到之前的狀態。"}], "aiExpl": "本題為第 2 題的反向變形題：人類的**胚胎組織、肝臟（實質再生）、骨骼以及皮膚表皮層（未傷及真皮）**皆可進行無疤痕的完美再生（regeneration），因此 (D) 說「沒有任何人類組織能無疤痕恢復」是錯誤的。"}, {"id": "wound-09", "lecs": ["wound"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["115-37"], "src": "Wound Healing 共筆 第9題", "stem": "Which one of the following statements is true principles of wound care?", "opts": ["Control infection", "Remove necrotic tissue", "Prevent further injury", "All of above"], "ans": [3], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "傷口照護原則（Principles of Wound care）五點：1. 感染控制 2. 移除壞死組織 3. 避免進一步損傷 4. 心理支持 5. 換藥方法。"}], "aiExpl": "傷口照護基本原則包含控制感染、清創移除壞死組織、防止進一步物理／壓力損傷、適當換藥維持濕潤環境與心理支持，故選 **(D) All of above**。"}, {"id": "wound-10", "lecs": ["wound"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["115國考"], "src": "Wound Healing 共筆 第10題（115 第一次醫師(二) 國考題）", "stem": "傷口癒合期間，不同細胞會分別出現於傷口。下列敘述何者正確？", "opts": ["淋巴球（lymphocytes）為起始增生期之主要細胞", "嗜酸性球（eosinophils）為最初止血期之主要細胞", "嗜中性球（neutrophils）為最初發炎期之主要細胞", "纖維母細胞（fibroblasts）在傷口癒合最初期即達到數量高峰"], "ans": [2], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "最早出現的是 neutrophil。"}], "aiExpl": "傷口癒合細胞登場時間軸：\n- **止血期（即刻）**：血小板（Platelets）。\n- **發炎早期（24–48 小時達高峰）**：**嗜中性球（Neutrophils）**為最初發炎期主要細胞（負責吞噬細菌與碎屑），故 **(C) 正確**。\n- **發炎晚期（第 2–4 天）**：巨噬細胞（Macrophages，最重要調控者）。\n- **增生期（第 5–7 天後達高峰）**：纖維母細胞（Fibroblasts）與血管內皮細胞。"}, {"id": "wound-11", "lecs": ["wound"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["112國考"], "src": "Wound Healing 共筆 第11題（112 第一次醫師(二) 國考題）", "stem": "下列何者不是理想傷口敷料的特性？", "opts": ["防止微生物通透", "創造乾燥清爽環境", "提供機械性保護", "易於操作"], "ans": [1], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "應該是稍微濕潤(moist)的環境。"}], "aiExpl": "現代傷口照護核心觀念為**濕潤癒合（Moist wound healing）**：適度濕潤的環境能促進上皮細胞遷移、保留生長因子並減少換藥疼痛與二次創傷，過度乾燥反而會結痂阻礙上皮化，故 **(B) 創造乾燥清爽環境**並非理想敷料特性。"}, {"id": "wound-12", "lecs": ["wound"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["112國考"], "src": "Wound Healing 共筆 第12題（112 第一次醫師(一) 國考題）", "stem": "傷口有過多膠原蛋白（collagen）堆積，生長超出原始傷口的邊界，並且不消退，稱為：", "opts": ["蟹足腫（keloid）", "肥厚疤（hypertrophic scar）", "肉芽腫（granuloma）", "肉芽組織（granulation tissue）"], "ans": [0], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "超過原傷口邊界且不自行消退是蟹足腫的特徵。"}], "aiExpl": "關鍵字「**超出原始傷口邊界**」＋「**不消退**」即為 **(A) 蟹足腫（Keloid）**；若局限於原始傷口邊界內且會隨時間逐漸變平消退則為肥厚性疤痕（Hypertrophic scar）。"}, {"id": "wound-13", "lecs": ["wound"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["112國考"], "src": "Wound Healing 共筆 第13題（112 第一次醫師(一) 國考題）", "stem": "下列何項器官或組織的再生能力最強？", "opts": ["肺", "肌肉", "胰", "肝"], "ans": [3], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "肝臟、骨頭、與胚胎具有 regeneration 能力。"}], "aiExpl": "在實質器官中，**肝臟（Liver）**具有極強的實質再生能力（即使切除大部分肝葉，殘餘肝細胞仍可代償增生恢復原體積與功能，屬 stable cells），故選 **(D)**。"}, {"id": "wound-14", "lecs": ["wound"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["110國考"], "src": "Wound Healing 共筆 第14題（110 第一次醫師(二) 國考題）", "stem": "請選擇出急性傷口癒合過程（wound healing）正確的順序：\n①重塑期（remodeling） ②增生期（proliferation） ③成熟期（maturation） ④發炎期（inflammation） ⑤凝血（coagulation）", "opts": ["①→②→③→④→⑤", "④→⑤→③→②→①", "⑤→④→①→②→③", "⑤→④→②→③→①"], "ans": [3], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "如右圖所示（凝血 → 發炎 → 增生 → 成熟/重塑）。"}], "aiExpl": "依生理發生順序：受傷當下先由血小板啟動**⑤凝血（Coagulation/Hemostasis）**→ 接著白血球進入**④發炎期（Inflammation）**→ 肉芽組織與上皮細胞覆蓋的**②增生期（Proliferation）**→ 最後進入膠原排列與強度恢復的**③成熟期／①重塑期（Maturation / Remodeling）**，故選 **(D)**。"}, {"id": "wound-15", "lecs": ["wound"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["110國考"], "src": "Wound Healing 共筆 第15題（110 第一次醫師(二) 國考題）", "stem": "傷口癒合的機轉中，下列何者最先出現並扮演啟動癒合的角色？", "opts": ["血小板（platelet）", "紅血球（RBC）", "巨噬細胞（macrophage）", "膠原蛋白（collagen）"], "ans": [0], "expls": [{"unit": "傷口癒合 (Wound Healing)", "text": "傷口癒合的最初階段由血小板啟動凝血。"}], "aiExpl": "血管破裂出血後，**血小板（Platelets）**第一時間聚集形成血栓止血，並脫顆粒釋放 PDGF、TGF-β 等生長因子與趨化因子，正式吹響發炎與修復的號角，故選 **(A)**。"}, {"id": "metab-02", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["112-10"], "src": "外科病人代謝 共筆 第2題", "stem": "Regarding stress response to surgery, which of the following is correct?", "opts": ["Surgery can evoke a series of hormonal and metabolic changes", "Increased secretion of pituitary hormones and activation of sympathetic nervous system", "Increased catabolism", "All of the above are correct"], "ans": [3], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "手術引起的壓力反應包含內分泌與代謝劇烈改變、腦垂腺激素分泌增加、交感神經系統活化，以及異化作用（Catabolism）顯著上升，前三者皆為正確描述，故選 (D)。"}], "aiExpl": "手術創傷會透過神經內分泌路徑（HPA axis 與交感神經系統）引起：腦下垂體激素（ACTH、GH、ADH 等）與兒茶酚胺分泌增加、皮質醇與升糖素上升，導致高血糖與強烈的**異化作用（Catabolism，蛋白質分解與脂肪分解）**，故選 **(D) All of the above are correct**。"}, {"id": "metab-03", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "dispute": true, "years": ["112-15"], "src": "外科病人代謝 共筆 第3題", "stem": "Increase in energy expenditure by 100% over normal, or two times greater than normal, is seen in a patient with which of the following?", "opts": ["Pyloric obstruction from chronic duodenal ulcer", "Fractured femur", "Perforated diverticulitis of colon", "Severe thermal burns of more than 30% total body surface area (BSA)"], "ans": [1], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "（原共筆簡答給 B）重症或嚴重創傷時代謝率會大幅增加。在 Severely injured 狀態下，能量消耗顯著上升，(B) Fractured femur，大面積燒傷（Burn >30% BSA）在臨床上亦可使代謝率翻倍。"}], "aiExpl": "⚠️【AI 重要勘誤提醒】原共筆簡答給 **(B) Fractured femur**，但依據 Sabiston / Schwartz 外科學教科書之「壓力係數（Stress factor）」標準：\n- **大面積燒傷（>30–40% TBSA）**的靜息能量消耗（REE）才會達到正常的 **2 倍（增加 100%）**。\n- 單純長骨骨折（如股骨骨折）能量消耗僅增加約 **15–30%**，腹膜炎／敗血症約增加 30–50%。\n本題題庫暫依原共筆簡答設定為 B，但醫學實證正確答案應為 **(D) Severe thermal burns > 30% BSA**，考試時請特別留意老師是否沿用舊答案或已更正！"}, {"id": "metab-04", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["112-19"], "src": "外科病人代謝 共筆 第4題", "stem": "Which of the following hormones is likely to be suppressed during the endocrine and metabolic response to stress?", "opts": ["Insulin", "Renin", "Cortisol", "Prolactin"], "ans": [0], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "創傷與手術壓力反應下，身體需要維持高血糖與高代謝以應對應激，因此 Insulin（胰島素）的分泌與作用會受到抑制或產生阻抗；其餘如 Cortisol、Renin、Prolactin 等壓力荷爾蒙則會升高，故選 (A)。"}], "aiExpl": "創傷／手術壓力下，交感神經 α-adrenergic 刺激會抑制胰臟 β 細胞分泌 **Insulin（胰島素）**（尤其在 Ebb phase 早期），同時周邊組織會產生胰島素阻抗，使血糖維持在高檔供腦部與免疫細胞使用；反之 Cortisol、Catecholamines、Glucagon、ADH、Renin、GH、Prolactin 皆上升，故選 **(A)**。"}, {"id": "metab-05", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["109"], "src": "外科病人代謝 共筆 第5題", "stem": "The characteristic changes that follow a major operation or moderate to severe injury DO NOT include the following:", "opts": ["Hypermetabolism", "Hyperphagia", "Fever", "Tachypnea"], "ans": [1], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "大手術或中重度創傷後的典型反應為高代謝（Hypermetabolism）、發燒（Fever）與呼吸急促（Tachypnea）；食慾則會被抑制而下降，不會出現過度進食（Hyperphagia），故選 (B)。"}], "aiExpl": "重大手術或創傷後，IL-1、IL-6、TNF-α 等發炎細胞激素作用於下視丘，會引起**發燒、呼吸急促（Tachypnea）、高代謝（Hypermetabolism）以及厭食（Anorexia）**，絕不會出現食慾亢進／暴食（Hyperphagia），故選 **(B)**。"}, {"id": "metab-06", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "外科病人代謝 共筆 第6題", "stem": "The clinical consequences in the metabolic response to stress do not include which of the followings?", "opts": ["Stress hypoglycemia", "Changes in metabolic rate", "Increased cardiac output", "Use of macronutrients as sources of energy"], "ans": [0], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "壓力反應會導致升糖素與皮質醇上升，引發「壓力性高血糖（Stress hyperglycemia）」，而非低血糖，故 (A) 錯誤。"}], "aiExpl": "壓力反應下的逆向調節荷爾蒙（Cortisol、Epinephrine、Glucagon）會促進肝醣分解與糖質新生並造成胰島素阻抗，臨床表現為**壓力性高血糖（Stress hyperglycemia）**，而非低血糖（Hypoglycemia），故 **(A) 為非**。"}, {"id": "metab-07", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "外科病人代謝 共筆 第7題", "stem": "Regarding to the nutritional assessment which of followings is not correct?", "opts": ["Indirect calorimetry", "Body mass index", "Gender", "Oxygen consumption"], "ans": [2], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "間接測熱法 (Indirect calorimetry)、BMI 與耗氧量 (Oxygen consumption) 均可用於評估病人的能量消耗與代謝狀況，性別 (Gender) 本身並非評估代謝狀況的測量參數，故選 (C)。"}], "aiExpl": "臨床營養與能量代謝評估指標包含 BMI、體重變化、間接熱量測定（Indirect calorimetry，透過測耗氧量 VO2 與 VCO2 計算 REE）、血清蛋白等；單純「性別（Gender）」本身並非營養狀態評估工具，故選 **(C)**。"}, {"id": "metab-09", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "外科病人代謝 共筆 第9題", "stem": "請問下列何者不是臨床用來評估病人營養狀況的量表工具？", "opts": ["MUST", "NRS 2002", "NUTRIC", "APACHE"], "ans": [3], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "APACHE (如 APACHE II) 為重症加護病房評估疾病嚴重度與死亡風險之指標系統，非營養評估量表。MUST、NRS 2002、NUTRIC 均為臨床營養風險篩檢工具，故選 (D)。"}], "aiExpl": "三大臨床營養篩檢／評估工具：\n- **MUST**（Malnutrition Universal Screening Tool，門診/社區常用）\n- **NRS 2002**（Nutritional Risk Screening 2002，住院病人常用）\n- **NUTRIC score**（Nutrition Risk in Critically Ill，ICU 重症專用，雖內含 APACHE II 分數作為其中一項參數，但 APACHE 本身是重症疾病嚴重度與死亡率預測評分，非營養量表）。\n故選 **(D) APACHE**。"}, {"id": "metab-10", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["114-37"], "src": "外科病人代謝 共筆 第10題", "stem": "請問下列關於血清 albumin 濃度的敘述何者較不正確？", "opts": ["血清 albumin 濃度是病人營養狀況的落後指標", "血清 albumin 濃度與外科病人死亡率有負相關", "除血清 albumin 濃度外，prealbumin、retinol binding protein 及 transferrin 亦為營養狀態的指標", "在血清 albumin 濃度低的重症病患給予 albumin 注射可顯著改善預後"], "ans": [3], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "血清 Albumin 為營養與疾病嚴重度的落後指標且與死亡率呈負相關。對於低 Albumin 的重症患者，補充注射 Albumin 雖然有助於維持血管內滲透壓，但臨床研究證實「無法顯著改善預後或降低死亡率」，故 (D) 錯誤。"}], "aiExpl": "Albumin 半衰期長（約 20 天），因此反應營養變化較慢（落後指標），且在發炎時會因負向急性期反應與微血管滲漏而下降；術前低 Albumin 與術後併發症及死亡率強烈負相關。但大型試驗（如 SAFE、ALBIOS）證實，單純靜脈輸注外源性 Albumin 校正數值**並不能顯著降低重症病患死亡率或改善預後**，故 **(D) 錯誤**。"}, {"id": "metab-11", "lecs": ["metab"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["114-38"], "src": "外科病人代謝 共筆 第11題", "stem": "請問下列關於術後營養的敘述何者正確？", "opts": ["腸道吻合後一定要等排氣之後才能開始給予腸道營養", "若預計手術後需要禁食五到七日以上則應及早給予靜脈營養", "術前對於術後營養的計畫僅包括腸道營養，不需靠靜脈營養", "術後營養的支持療法在出院時則終止"], "ans": [1], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "預計術後需禁食 5 至 7 天以上者，應及早規劃並給予靜脈營養支持，故 (B) 正確。腸道吻合後早期給予腸道營養有助恢復，不需等排氣。"}], "aiExpl": "ERAS 與 ASPEN 營養指引：\n- 腸道吻合術後不需要等到排氣（flatus）才進食，早期腸道營養反而更安全且減少吻合口滲漏與感染（A 錯）。\n- 若病人術後預期無法經腸道攝取足夠營養達 **5–7 天以上**（特別是原本已營養不良者），應及早啟動靜脈營養（TPN）支持，**(B) 正確**。\n- 營養評估與計畫應同時包含腸道與靜脈途徑，且出院後若有需要仍應持續居家營養支持（C、D 錯）。"}, {"id": "metab-12", "lecs": ["metab"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["115-26"], "src": "外科病人代謝 共筆 第12題", "stem": "下列何者不是手術後的新陳代謝反應？", "opts": ["↑Glycogenolysis (肝醣分解)", "↓Gluconeogenesis (糖質新生)", "↑Proteolysis (蛋白水解)", "↑Urinary nitrogen loss"], "ans": [1], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "手術後的異化作用（Catabolism）會使「糖質新生（Gluconeogenesis）增加」以補充血糖，而非減少（↓Gluconeogenesis），故 (B) 錯誤。"}], "aiExpl": "手術壓力荷爾蒙（Cortisol、Glucagon、Epinephrine）會全面推動血糖上升與異化作用：加速肝醣分解（↑Glycogenolysis）、促進肌肉蛋白水解（↑Proteolysis）釋出丙胺酸（Alanine）與麩醯胺酸（Glutamine）送往肝臟進行**糖質新生（↑Gluconeogenesis）**，並因胺基酸脫胺基而造成尿氮流失增加（↑Urinary nitrogen loss，負氮平衡），故 **(B) ↓Gluconeogenesis 錯誤**。"}, {"id": "metab-13", "lecs": ["metab"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["115-27"], "src": "外科病人代謝 共筆 第13題", "stem": "下列何種激素不是由腦下垂體前葉分泌？", "opts": ["ACTH", "TSH", "Oxytocin", "Growth hormone"], "ans": [2], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "Oxytocin（催產素）由下視丘合成、腦下垂體「後葉」釋放，非前葉分泌。ACTH、TSH、GH 均由腦下垂體前葉分泌，故選 (C)。"}], "aiExpl": "腦下垂體前葉（Adenohypophysis）分泌六大激素：**ACTH、TSH、GH、FSH、LH、Prolactin**（口訣 FLAT PEG）。腦下垂體後葉（Neurohypophysis）則儲存並釋放下視丘製造的 **ADH（Vasopressin）與 Oxytocin（催產素）**，故選 **(C)**。"}, {"id": "metab-14", "lecs": ["metab"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["115-28"], "src": "外科病人代謝 共筆 第14題", "stem": "Cytokines（細胞激素）的作用方式，不包含下列方式？", "opts": ["Autocrine (自分泌)", "Paracrine (旁分泌)", "Endocrine (內分泌)", "以上皆非"], "ans": [3], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "Cytokines（細胞激素）的作用方式包含自分泌 (Autocrine)、旁分泌 (Paracrine) 及內分泌 (Endocrine) 三種，故不包含的選項為 (D) 以上皆非。"}], "aiExpl": "細胞激素（Cytokines）可同時透過三種方式傳遞訊號：**Autocrine**（作用於分泌細胞本身）、**Paracrine**（作用於鄰近細胞）以及進入血流進行全身性調控的 **Endocrine**（如 IL-1/IL-6/TNF-α 引起發燒與肝臟急性期反應），因此三者皆包含，選 **(D) 以上皆非**。"}, {"id": "metab-15", "lecs": ["metab"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["115-29"], "src": "外科病人代謝 共筆 第15題", "stem": "能量評估最常使用的 Harris-Benedict 公式，不包含下列哪個變數？", "opts": ["體重、身高", "年齡", "體表面積", "壓力指數 (Stress factor)"], "ans": [2], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "Harris-Benedict 公式計算基礎能量消耗 (BEE/REE) 包含體重、身高與年齡三個主要變數，不包含體表面積 (Body surface area)，壓力指數 (Stress factor) 則為後續相乘之修正因子，故選 (C)。"}], "aiExpl": "Harris-Benedict Equation（依性別區分）計算基礎能量消耗（BEE）所需的變數為：**體重（kg）、身高（cm）、年齡（years）**，臨床計算總能量需求時再乘以活動因子與壓力指數（Stress factor）。公式中並未使用**體表面積（BSA）**，故選 **(C)**。"}, {"id": "bariat-01", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["110-20", "111-22"], "src": "減重手術 共筆 第1題", "stem": "According to the “standard of medical care in diabetes—2018” by American Diabetes Association, what is the BMI criteria of Asian patients who should consider metabolic surgery as an option for adults with type 2 diabetes if hyperglycemia is inadequately controlled despite optimal medical control by either oral or injectable medications (including insulin)?", "opts": ["27.5 – 32.4 kg/m²", "30.0 – 34.9 kg/m²", "32.5 – 37.4 kg/m²", "≥37.5 kg/m²"], "ans": [0], "expls": [{"unit": "減重手術", "text": "(A) 控制效果不佳的亞裔第二型糖尿病患者，BMI 27.5 以上可以考慮手術。"}], "aiExpl": "ADA 2018 指引針對**亞裔**第二型糖尿病（T2DM）成人患者之代謝手術 BMI 門檻（比歐美標準下修 2.5 kg/m²）：\n- 強烈建議（Recommended）：BMI ≥ 37.5（一般族群 ≥ 40）或 BMI 32.5–37.4 且血糖控制不佳。\n- **可考慮作為選項（May be considered）**：經最佳藥物（含胰島素）治療仍控制不佳者，BMI **27.5 – 32.4 kg/m²**（一般族群 30.0–34.9），故選 **(A)**。"}, {"id": "bariat-02", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["110-19", "111-21", "112-24", "113-26", "115"], "src": "減重手術 共筆 第2題", "stem": "Which one is not the gut hormone?", "opts": ["Ghrelin", "PYY", "GLP-1", "Epinephrine"], "ans": [3], "expls": [{"unit": "減重手術", "text": "(D) 腎上腺素由腎上腺分泌，可參考 P9 圖。"}], "aiExpl": "**Ghrelin**（胃底分泌，促食慾）、**PYY**（迴腸／結腸 L-cell 分泌，抑食慾）與 **GLP-1**（迴腸 L-cell 分泌，促胰島素分泌並抑食慾）皆為典型腸胃道荷爾蒙（Gut hormones）；**Epinephrine（腎上腺素）**則由腎上腺髓質分泌，故選 **(D)**。"}, {"id": "bariat-03", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-25", "113-27", "116-20", "117"], "src": "減重手術 共筆 第3題", "stem": "下列關於台灣健保於 2020/5/1 開始實施的減重手術的相關給付規定，何者為非？", "opts": ["BMI≧37.5，或 BMI≧32.5 且合併有高危險併發症，如：第二型糖尿病患者其糖化血色素經內科治療後仍 >7.5%、高血壓、呼吸中止症候群等。", "年齡介於 18~55 歲。", "須減重門診滿半年（或門診相關佐證滿半年）及經運動飲食控制在半年以上。", "精神狀態健全，經由精神科專科會診認定無異常。"], "ans": [1], "expls": [{"unit": "減重手術", "text": "(B) 年齡介於 20~65 歲。"}], "aiExpl": "2020/5/1 起台灣健保給付減重代謝手術之五大條件：\n1. **BMI ≥ 37.5**，或 **BMI ≥ 32.5** 合併高危險併發症（如 T2DM 治療後 HbA1c 仍 >7.5%、高血壓、睡眠呼吸中止症等）。\n2. **年齡介於 20–65 歲**（並非 18–55 歲！）。\n3. 減重門診及運動飲食控制滿半年以上仍無效。\n4. 無內分泌系統異常或其他造成肥胖之疾病。\n5. 無藥物濫用或精神疾病，經精神科專科醫師會診認定無異常。\n故 **(B) 錯誤**。"}, {"id": "bariat-04", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-29", "115", "116"], "src": "減重手術 共筆 第4題", "stem": "有關減重手術中的胃束帶手術（Gastric banding surgery），下列敘述何者錯誤？", "opts": ["是一種限制吸收型減重手術", "可能併發症包括束帶滑脫，胃壁潰蝕，基座扭轉等", "近年來手術人數在全世界有逐漸上升的趨勢", "為可逆性的減重手術"], "ans": [2], "expls": [{"unit": "減重手術", "text": "(C) 胃束帶手術併發症不少，套環容易造成不適，效果也不是太好，近年來越來越少人做。"}], "aiExpl": "可調式胃束帶（LAGB）屬於單純**限制型（Restrictive）**且**可逆**的手術，但因減重效果不如袖狀胃切除與胃繞道，且長期異物併發症多（束帶滑脫 slippage、胃壁侵蝕 erosion、皮下注射座 port 感染或扭轉），近年在全球施作比例已大幅**下降**（目前主流為袖狀胃切除 Sleeve gastrectomy 與胃繞道 RYGB），故 **(C) 錯誤**。"}, {"id": "bariat-05", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-35", "115", "116"], "src": "減重手術 共筆 第5題", "stem": "有關胃繞道手術（Gastric bypass）治療病態性肥胖症的敘述，下列敘述何者錯誤？", "opts": ["為合併限制吸收型以及吸收不良型的減重手術", "可能併發症包括胃潰瘍，營養不良，吻合口滲漏等", "長期併發症不會有維他命 B12 以及鐵缺乏", "為現行較常施行的減重手術中歷史最悠久的"], "ans": [2], "expls": [{"unit": "減重手術", "text": "(C) 繞道後食物不經過十二指腸，長期下來容易 B12、鐵吸收不佳。"}], "aiExpl": "Roux-en-Y 胃繞道手術（RYGB）同時具備「限制食量（小胃囊）」與「減少吸收（繞過十二指腸與近端空腸）」雙重機制。因食物繞過十二指腸（鐵質、鈣質主要吸收處）且胃酸與內在因子（Intrinsic factor）減少，**長期極易發生缺鐵性貧血、維他命 B12 缺乏、葉酸與脂溶性維生素缺乏**，術後需長期補充營養素，故 **(C) 錯誤**。"}, {"id": "bariat-06", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-20", "115", "116"], "src": "減重手術 共筆 第6題", "stem": "關於袖狀胃切除手術（Sleeve gastrectomy）治療病態性肥胖手術，下列敘述何者錯誤？", "opts": ["為限制吸收型減重手術", "為現行減重手術中最常使用的手術方式", "可能併發症包括吻合口滲漏，出血，胃管狹窄等", "為可逆性的減重手術"], "ans": [3], "expls": [{"unit": "減重手術", "text": "(D) 切掉就裝不回去了 嗚。"}], "aiExpl": "袖狀胃切除（縮胃手術，LSG）是目前全球與台灣最常施行的減重手術（約佔 6 成以上），屬限制型手術，並能切除分泌 Ghrelin 的胃底部；但因為已將約 75–80% 的大彎側胃體**永久切除移除**，所以是**不可逆（Irreversible）**的手術，故 **(D) 錯誤**。"}, {"id": "bariat-07", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-19", "116"], "src": "減重手術 共筆 第7題", "stem": "胃繞道減重手術後糖尿病改善的機轉主要是與下列哪一種腸道賀爾蒙改變相關？", "opts": ["Leptin", "Glucagon", "CCK", "PP", "GLP-1"], "ans": [4], "expls": [{"unit": "減重手術", "text": "(E) 繞道手術後，食物更快進入迴腸，刺激分泌 GLP-1，讓胰島素上升，進而提升降血糖效率。"}], "aiExpl": "「後腸假說（Hindgut hypothesis）」：胃繞道手術讓未完全消化的食物快速抵達遠端迴腸（ileum），強烈刺激 L-cell 分泌大量 **GLP-1（Glucagon-like peptide-1）** 與 PYY；GLP-1 可促進胰島素分泌、抑制升糖素並減緩胃排空，使病患在體重尚未大幅下降前血糖就快速改善，故選 **(E)**。"}, {"id": "bariat-08", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-5", "115", "116"], "src": "減重手術 共筆 第8題", "stem": "減重手術後可能會影響到以下哪些與新陳代謝相關的生理變化？", "opts": ["膽酸", "腸道菌", "腸道賀爾蒙", "神經網路", "以上皆是"], "ans": [4], "expls": [{"unit": "減重手術", "text": "(E) 是！都是！"}], "aiExpl": "減重／代謝手術改善肥胖與糖尿病的多重機轉（BRAVE 效應與腸道軸調控）涵蓋：**膽酸循環改變（Bile acids / FXR-TGR5）、腸道菌叢重塑（Gut microbiota）、腸道荷爾蒙變化（GLP-1↑, PYY↑, Ghrelin↓）以及迷走神經網路訊號改變**，故選 **(E) 以上皆是**。"}, {"id": "bariat-09", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["117"], "src": "減重手術 共筆 第9題", "stem": "下列何種減重手術方式因為可能發生肝腦病變併發症已經不再建議使用？", "opts": ["Roux-en-Y gastric bypass", "Sleeve gastrectomy", "Gastric banding", "Jejunoileal bypass"], "ans": [3], "expls": [{"unit": "減重手術", "text": "小腸繞道會使小腸有效吸收長度大幅減少，可能造成短腸症候群，造成電解質失衡、肝腦病變等。"}], "aiExpl": "**空迴腸繞道手術（Jejunoileal bypass, JIB）**是早期純吸收不良型手術，因留下過長的盲腸袢（blind loop）導致細菌過度增生與毒素吸收，並引發嚴重營養不良、腎結石（草酸鈣）、關節炎與**肝衰竭／肝腦病變（hepatic encephalopathy）**，現已完全淘汰禁用，故選 **(D)**。"}, {"id": "burns-01", "lecs": ["burns"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-10", "114-23", "115-34"], "src": "BURNS 共筆 第1題", "stem": "關於燒傷病患緊急的處理何者為是？", "opts": ["因為皮膚損傷所以都需要給予抗生素。", "緊急輸液不必考慮病患的體重。", "評估需要進行焦痂切開術只限於顏面部位。", "若懷疑有吸入性灼傷，需評估是否需要緊急插管治療。"], "ans": [3], "expls": [{"unit": "燒燙傷 (BURNS)", "text": "(A) 初期不應給抗生素，會有抗藥性\n(B) Parkland Formula 決定輸液量：4 × 燒傷面積(%) × 體重(kg)，要考慮體重\n(C) 不限於顏面，尤其胸壁一定要做"}], "aiExpl": "燒傷急診處置原則（ATLS / ABLS）：\n- 首重呼吸道保護！若懷疑**吸入性灼傷（Inhalation injury）**（如密閉空間火災、鼻毛燒焦、碳末痰、聲音沙啞），水腫可能在數小時內迅速阻塞氣道，必須及早評估預防性插管，故 **(D) 正確**。\n- 初期不常規給預防性全身抗生素（A 錯）；輸液須依體重與燒傷面積計算（B 錯）；焦痂切開術（Escharotomy）用於肢體與胸壁環狀全層燒傷以解除腔室症候群或呼吸限制（C 錯）。"}, {"id": "burns-02", "lecs": ["burns", "prs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-12", "114-27", "115-35"], "src": "BURNS 第2題 ＆ Plastic and Reconstructive Surgery 第3題", "stem": "根據 Parkland formula，一位體重 60 公斤的 30 歲男性，燒傷面積為全身體表面積 50%，此時給予輸液的處置原則何者為適當？", "opts": ["在受傷後的 24 小時內給予 6000ml 的 Normal Saline 溶液，並依照尿量、心搏速率調整輸液速率。", "在受傷後，24 小時內給予 6000ml 的 lactated Ringer’s 溶液，並依照血壓、血氧濃度調整輸液速率。", "在受傷後的 24 小時內靜脈給予 12000ml 的 lactated Ringer’s 溶液，並依照血壓、血氧濃度調整輸液速率。", "在受傷後的 24 小時內靜脈給予 12000ml 的 lactated Ringer’s 溶液，並依照尿量、心搏速率調整輸液速率。"], "ans": [3], "expls": [{"unit": "燒燙傷 (BURNS)", "text": "Parkland Formula：4 × 50(%) × 60(kg) = 12000 ml，且判斷輸液是否夠要監測尿量、心搏。"}, {"unit": "整形與重建外科 (PRS)", "text": "根據 Parkland formula：4 × body weight (kg) × Burn area(%) = 4 * 60 * 50 = 12000，且會考慮到病人小便量。"}], "aiExpl": "Parkland 公式：**總量 (mL) = 4 × 體重 (kg) × %TBSA（僅計二度以上）**。\n本題：`4 × 60 × 50 = 12,000 mL` 的 **Lactated Ringer's (LR) 溶液**（前 8 小時給一半 6,000 mL，後 16 小時給另一半 6,000 mL，且時間從「**受傷當下**」起算）。\n更重要的是，Parkland 只是起始估算值，臨床須依**每小時尿量（成人目標 0.5–1 mL/kg/hr，約 30–50 mL/hr）**與生命徵象動態調整流速，故選 **(D)**。"}, {"id": "burns-03", "lecs": ["burns"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-16", "114-13", "115-33"], "src": "BURNS 共筆 第3題", "stem": "給予燒傷病患的處置與治療藥物，下列何者較為適當？", "opts": ["最初輸液都給予葡萄糖水。", "目前不建議盡早進行清創與植皮。", "不可給予病患止痛。", "大面積燒傷病患需要考慮預防消化道出血。"], "ans": [3], "expls": [{"unit": "燒燙傷 (BURNS)", "text": "(A) 初 24 小時給予 Lactated Ringer's Solution\n(B) 要盡早清創植皮\n(C) 要給止痛！"}], "aiExpl": "大面積燒傷屬於重大生理壓力，極易引發壓力性胃十二指腸潰瘍——**Curling's ulcer**，因此臨床上須常規給予 PPI 或 H2 blocker 預防消化道出血，故 **(D) 正確**。（初期輸液選 LR 不用葡萄糖水；穩定後應早期清創植皮以減少感染與疤痕；止痛應積極給予靜脈 Morphine 等。）"}, {"id": "burns-04", "lecs": ["burns"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["112-22", "114-18", "115-31"], "src": "BURNS 共筆 第4題", "stem": "關於燒傷面積與深度的評估，以下哪一項是不適當的？", "opts": ["粗略估計可以使用病患手掌代表為 2％體表面積。", "二度燒傷大都有水泡形成，也會痛。", "以 Lund and Browder chart 來估算燒傷面積比較準確。", "三度燒傷是指深度到達全部真皮層。"], "ans": [0], "expls": [{"unit": "燒燙傷 (BURNS)", "text": "(A) 病人的手掌 + 手指 估計為 1% 燒燙傷總表面積 (total body surface area, TBSA)。"}], "aiExpl": "燒傷面積「手掌法則（Palmar method）」：**病患本人的手掌含併攏手指**約占其體表面積的 **1% TBSA**（不是 2%），常用於估算小範圍或散在性燒傷。Lund and Browder chart 因考量不同年齡頭與下肢比例變化，比 Rule of nines 更精確（尤其兒童）。故 **(A) 不適當**。"}, {"id": "burns-05", "lecs": ["burns"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["114-1", "115-30"], "src": "BURNS 共筆 第5題", "stem": "有關燒傷病的處理原則，下列哪一項是正確的？", "opts": ["手術清創植皮一般能夠在兩週之內完成比較好。", "止痛藥的選擇可以使用 Demerol 來代替嗎啡（morphine）。", "燒傷病患的代謝較慢，營養需求較正常人為低。", "復健評估應待傷口重建完成後進行"], "ans": [0], "expls": [{"unit": "燒燙傷 (BURNS)", "text": "(A) 正確，兩周內長好的傷口較不易形成疤痕\n(B) 避免使用 Demerol，因其有成癮性，且會和抗憂鬱劑有交互作用\n(C) 燒燙傷病人為高代謝狀態，需補充腸道營養\n(D) 復健需 Start as early as possible，不是等傷口好了才復健"}], "aiExpl": "深二度至三度燒傷若能在 **2–3 週內**完成早期清創（Tangential excision）與植皮覆蓋，可大幅降低感染率、敗血症與肥厚性疤痕攣縮，故 **(A) 正確**。\n其餘錯誤：Demerol（Meperidine）代謝物 Normeperidine 具神經毒性易誘發抽搐且有交互作用，應首選 Morphine 或 Fentanyl；燒傷為極高代謝狀態；復健擺位與副木須在入院第 1 天即盡早開始。"}, {"id": "burns-06", "lecs": ["burns"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": ["108"], "src": "BURNS 共筆 第6題", "stem": "According to Parkland formula, how much IV fluid should be given to a 60-kg man with 20% 2nd degree burn in the first 8 hrs to prevent burn shock?", "opts": ["1200mL", "2400mL", "3600mL", "4800mL"], "ans": [1], "expls": [{"unit": "燒燙傷 (BURNS)", "text": "依照 Parkland formula，可知在前 24 小時補充輸液的量(mL)為 4×60(kg)×20(%)=4800(mL)，而在前 8 小時需補充一半的輸液量，即為 2400(mL)。"}], "aiExpl": "題目特別問「**in the first 8 hrs（前 8 小時）**」的輸液量！\n1. 前 24 小時總量 = 4 × 60 kg × 20 (%) = 4,800 mL。\n2. 前 8 小時給予總量的一半 = 4,800 ÷ 2 = **2,400 mL**。\n小心不要選成 24 小時總量 4800 mL，故選 **(B)**。"}, {"id": "prs-02", "lecs": ["prs"], "qtype": "mcq", "status": "舊老師", "adapt": false, "years": [], "src": "Plastic and Reconstructive Surgery 共筆 第2題", "stem": "關於肉毒桿菌毒素治療皺紋，下列敘述何者錯誤？（單選）", "opts": ["日光曝曬造成皮膚老化是動態皺紋的主因。", "肉毒桿菌毒素注射後約需七天左右才完全作用。", "注射效果平均能維持 5-8 個月", "肉毒桿菌毒素主要能改善動態皺紋。"], "ans": [0], "expls": [{"unit": "整形與重建外科 (PRS)", "text": "動態皺紋應該是臉部有表情時形成，老化過程這些形成動態皺紋的地方才會慢慢變成靜態皺紋。其他肉毒桿菌關於時間敘述的區間大致上是正確的。"}], "aiExpl": "肉毒桿菌毒素（Botulinum toxin）藉由抑制神經肌肉交界處釋放乙醯膽鹼（ACh），放鬆過度收縮的表情肌，因此主要改善「**表情肌收縮造成的動態皺紋（Dynamic wrinkles）**」（如皺眉紋、魚尾紋、抬頭紋）。日光曝曬（光老化，Photoaging）造成膠原與彈力纖維流失，是「**靜態皺紋（Static wrinkles）**」的主因，故 **(A) 錯誤**。"}, {"id": "prs-05", "lecs": ["prs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["110", "114-15", "115-2"], "src": "Plastic and Reconstructive Surgery 共筆 第5題", "stem": "請選出以下不恰當的敘述：", "opts": ["皮膚上 Relaxed skin tension line 的方向通常與下方肌肉纖維的走向垂直", "縫合傷口時，最好方向能順著 Relaxed skin tension line", "Z-plasty 的角度越大，延長鬆開疤痕的程度越大", "使用 W-plasty 的設計，縫合之後傷口會呈現鋸齒狀，也能夠延長並鬆開疤痕"], "ans": [3], "expls": [{"unit": "整形與重建外科 (PRS)", "text": "(A)(B)(C) 皆正確。\n(D) 錯誤：W-plasty 之目的乃將直線型疤痕變成鋸齒狀，以模糊疤痕之可見性，但並非設計來延長或鬆開疤痕，其主要作用是改善外觀而非功能性張力的緩解。"}], "aiExpl": "Z-plasty 與 W-plasty 的經典比較：\n- **Z-plasty**：透過交換兩個三角皮瓣，可改變疤痕方向使其順著 RSTL，**並有效延長疤痕、鬆解攣縮（角度越大延長越多：30°→+25%、45°→+50%、60°→+75%）**。\n- **W-plasty**：切除疤痕後做成連續鋸齒狀縫合以分散視覺注意力、打斷直線疤痕，**但「不會」延長疤痕，也不能用來鬆解攣縮**，故 **(D) 不恰當**。"}, {"id": "prs-06", "lecs": ["prs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["110", "114-24", "115-3"], "src": "Plastic and Reconstructive Surgery 共筆 第6題", "stem": "有關植體（Graft）與組織瓣（Flap）的敘述以下何者為是？", "opts": ["Graft 通常比 Flap 來得厚", "使用 Flap 覆蓋傷口時，大都靠 Flap 下方的傷口提供養分", "Graft 外型與尺寸通常偏向輕薄短小", "在重建階梯的位階上與 Graft 相比，Flap 處在較簡單較低階的地位"], "ans": [2], "expls": [{"unit": "整形與重建外科 (PRS)", "text": "(A) 錯誤：Graft 通常較薄；Flap 保留血管供應通常較厚。\n(B) 錯誤：Flap 靠自身血管蒂或吻合血管供血；Graft 才靠受區傷口床供血。\n(C) 正確：Graft 需靠受區血管重建循環，較輕薄短小才易存活。\n(D) 錯誤：重建階梯上 Flap 比 Graft 複雜且高階。"}], "aiExpl": "Graft（植體）與 Flap（皮瓣）最核心的區別在於「**有無自帶血液供應**」：\n- **Graft** 無自帶血循，必須完全依賴受區傷口床（wound bed）滲透與血管新生存活，因此必須**輕薄短小**（且無法蓋在無血循的裸露骨頭／肌腱／軟骨上），**(C) 正確**。\n- **Flap** 自帶血管蒂（或行顯微血管吻合），厚度可較厚、在重建階梯（Reconstructive ladder）位階較高，可用於覆蓋骨頭／神經／肌腱暴露的複雜傷口。"}, {"id": "prs-07", "lecs": ["prs"], "qtype": "mcq", "status": "現任", "adapt": false, "years": ["110", "114-34", "115-4"], "src": "Plastic and Reconstructive Surgery 共筆 第7題", "stem": "請選出以下敘述錯誤的選項：", "opts": ["發生 orbital wall fracture 時不會有複視（diplopia）現象", "Mandibular fracture 可能伴隨有 malocclusion", "進行唇顎裂之軟組織修補時，嬰兒最好能大於十週", "使用游離空腸皮瓣可以用來重建食道", "一度燒傷不計入燒傷範圍"], "ans": [0], "expls": [{"unit": "整形與重建外科 (PRS)", "text": "(A) 錯誤：眼眶壁骨折（如 blowout fracture）可能卡住下直肌等眼外肌或改變眼球位置，導致複視（diplopia）。\n(B) 正確：下頷骨骨折常伴隨咬合異常（malocclusion）。\n(C) 正確：唇裂修補 Rule of 10s（>10 週、>10 磅、Hb >10 g/dL）。\n(D)(E) 皆正確。"}], "aiExpl": "眼眶底壁／內壁骨折（Orbital blowout fracture）最典型的症狀就是眼外肌（如下直肌）嵌頓或眼球下陷（enophthalmos），導致向上看時眼球運動受限與**複視（Diplopia）**，因此 (A) 說「不會有複視現象」明顯錯誤！"}, {"id": "peds-sl01", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "Pediatric Surgery 投影片重點改編（Slides 7–9）", "stem": "新生兒出生後出現口水過多、無法吞嚥、餵食易嗆咳，放置鼻胃管（NG tube）時管路在胸段上端捲曲無法進入胃部，X 光同時可見胃部有氣體。最可能的診斷為何？", "opts": ["Esophageal atresia with distal tracheoesophageal fistula（Type C）", "Isolated esophageal atresia without fistula（Type A）", "Hypertrophic pyloric stenosis", "Duodenal atresia"], "ans": [0], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "投影片重點：EA/TEF 臨床表現為羊水過多、口水過多、NG 管插不進去（於上段盲端捲曲）；其中 Type C（近端食道閉鎖＋遠端氣管食道瘻管）最常見（佔 87%），因空氣可經遠端瘻管進入腸胃道，故 X 光可見胃泡氣體。"}], "aiExpl": "食道閉鎖合併氣管食道瘻管（EA/TEF）經典考點：\n- **Type C（87% 最常見）**：上段食道為盲端（NG 管卡住捲曲），下段食道與氣管相通（空氣可進入胃腸道→**腹部 X 光有氣體**）。\n- **Type A（8%）**：純食道閉鎖無瘻管→腹部 X 光完全無氣體（gasless abdomen）。\n- 常合併 **VACTERL 症候群**（脊椎、肛門、心臟、氣管食道瘻管、腎臟／橈骨、肢體異常）。"}, {"id": "peds-sl02", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "Pediatric Surgery 投影片重點改編（Slides 18–23）", "stem": "一位 3 週大足月男嬰，近幾天每次餵奶後出現噴射狀、不含膽汁的嘔吐（non-bilious projectile vomiting），右上腹可摸到橄欖狀腫塊（olive-shaped mass）。下列處置與檢查結果何者正確？", "opts": ["應立即推入手術室緊急進行 Pyloromyotomy，不需先矯正電解質", "典型酸鹼異常為低氯低鉀性代謝性酸中毒（Metabolic acidosis）", "腹部 X 光可見 Single bubble sign，超音波可見幽門肌肉層增厚", "X 光典型表現為 Double bubble sign"], "ans": [2], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "投影片重點：肥厚性幽門狹窄（HPS）好發於 2–5 週首胎男嬰，表現為不含膽汁噴射狀嘔吐、RUQ 橄欖狀腫塊、X 光 Single bubble sign；術前須先輸液矯正代謝性鹼中毒，再行幽門肌切開術（Pyloromyotomy）。"}], "aiExpl": "**肥厚性幽門狹窄（HPS）**是小兒外科必考急症（但非「立即開刀」急症！）：\n- 因為嘔吐失去大量胃酸（HCl），典型表現為**低氯、低鉀性代謝性「鹼」中毒（Hypochloremic hypokalemic metabolic alkalosis）**。\n- 術前必須先輸液並矯正電解質與酸鹼失衡（直到尿量足夠），才進行 **Ramstedt pyloromyotomy**（A、B 錯）。\n- X 光呈 **Single bubble sign**（D 選項 Double bubble sign 為十二指腸閉鎖），故選 **(C)**。"}, {"id": "peds-sl03", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "Pediatric Surgery 投影片重點改編（Slides 29–31）", "stem": "幼兒出現陣發性劇烈腹痛（雙腳屈曲哭鬧）、嘔吐及草莓果醬樣血便，腹部觸診有香腸狀腫塊，超音波呈「Target sign / Bull's eye sign」。下列敘述何者正確？", "opts": ["最常見的發生位置為大腸套入直腸（Colocolic）", "若無腹膜炎或腸穿孔徵象，首選治療為空氣或鋇劑灌腸復位", "一旦確診必須立刻剖腹切除該段腸道", "好發於 10–15 歲青少年"], "ans": [1], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "投影片重點：腸套疊（Intussusception）典型三聯徵為陣發腹痛、嘔吐、血便；超音波呈 Target / Bull's eye sign；最常見為迴盲部（Ileocolic）；無穿孔腹膜炎時優先以空氣或鋇劑灌腸復位。"}], "aiExpl": "**腸套疊（Intussusception）**好發於 **6 個月–2 歲**幼兒，最常見型態為 **Ileocolic（迴腸套入結腸）**。在沒有腹膜炎、休克或氣腹（腸穿孔）的前提下，首選非手術治療——**超音波導引生理食鹽水或透視下空氣／鋇劑灌腸復位**（成功率 >80%），失敗或有穿孔才手術，故選 **(B)**。"}, {"id": "peds-sl04", "lecs": ["peds"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "Pediatric Surgery 投影片重點改編（Slides 43–45）", "stem": "新生兒持續黃疸超過兩週，抽血顯示直接膽紅素（Conjugated bilirubin）> 2 mg/dL，且大便呈灰白色（大便卡 1–6 號），懷疑膽道閉鎖（Biliary atresia）。關於此疾病的處置何者正確？", "opts": ["手術治療首選為葛西手術（Kasai portoenterostomy），越早進行預後越好", "術中膽道攝影若顯示肝內外膽管皆暢通，代表確診膽道閉鎖", "葛西手術成功後，大便仍會持續呈現灰白色", "所有病患皆不需考慮肝臟移植"], "ans": [0], "expls": [{"unit": "小兒外科 (Pediatric Surgery)", "text": "投影片重點：直接膽紅素 > 2 mg/dL 合併灰白便須高度懷疑膽道閉鎖；術中膽道攝影若膽管暢通則為新生兒肝炎；治療為 Kasai portoenterostomy（成功後大便會恢復黃綠色），若進展至肝硬化則需肝臟移植。"}], "aiExpl": "**膽道閉鎖（Biliary atresia）**黃金手術時機為出生後 **60 天內**進行 **Kasai portoenterostomy（葛西氏肝門空腸吻合術）**，成功引流膽汁後糞便會轉回黃綠色；若延誤或仍進展為膽汁性肝硬化，則需進行**肝臟移植**（也是兒童換肝最常見原因），故選 **(A)**。"}, {"id": "crit-sl01", "lecs": ["crit"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "Surgical Critical Care 投影片重點改編（2022 Sabiston 新版：HIT）", "stem": "關於肝素引起之血小板低下症（Heparin-Induced Thrombocytopenia, HIT），下列敘述何者正確？", "opts": ["Type 1 為免疫媒介，常在使用 Heparin 後 5–7 天發生且血栓風險極高", "Type 2 是由抗 Heparin–PF4 複合物的 IgG 抗體引起，臨床特徵是血小板下降同時伴隨高度動靜脈血栓風險", "確診 Type 2 HIT 時，應立即輸注大量血小板並改用低分子量肝素（LMWH）", "Type 1 具生命威脅，必須立刻給予抗凝血劑"], "ans": [1], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "新版共筆強調：Type 1 輕微、非免疫性、<2 天發生、血小板 ~100k、觀察即可；Type 2 嚴重、免疫媒介（IgG/PF4）、5–7 天延遲發生、血小板 ~50k，同一病人身上同時看到血栓與出血。"}], "aiExpl": "**Type 2 HIT** 機轉為 IgG 抗體結合 Heparin–PF4 複合物並活化血小板（FcγIIa 受器），造成血小板消耗性低下（約在用藥後 **5–10 天**發生）且**血栓栓塞風險高達 20–68%**（俗稱 White clot syndrome），故 **(B) 正確**。\n注意處置禁忌：不可使用 LMWH（有交叉反應）也不可盲目輸血小板（會火上加油形成更多血栓），應立即停用所有 Heparin 並改用非肝素抗凝劑（如 Argatroban、Bivalirudin）。"}, {"id": "crit-sl02", "lecs": ["crit"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "Surgical Critical Care 投影片重點改編（2022 Sabiston 新版：高血鉀與低血鈉）", "stem": "ICU 病患發生嚴重高血鉀（ECG 出現 Peaked T wave 與 QRS 變寬），下列藥物與處置中，何者能「最快穩定心肌細胞膜電位」，但「無法降低血中總鉀離子濃度」？", "opts": ["靜脈注射氯化鈣（Calcium chloride 1 g）或葡萄糖酸鈣", "靜脈注射胰島素（Insulin 10 U）＋葡萄糖（Dextrose）", "口服或灌腸給予 Kayexalate", "緊急血液透析（Hemodialysis）"], "ans": [0], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "高血鉀處置三步：(1) 穩定心肌膜：氯化鈣 1 g（治標不治本）；(2) 鉀離子移入細胞：Insulin + Dextrose、Albuterol、Bicarbonate；(3) 排除：Kayexalate（需 24h）、透析（黃金標準）。"}], "aiExpl": "高血鉀急救三步驟：\n1. **Stabilize（1–3 分鐘起效）**：**靜脈注射鈣離子（CaCl2 / Ca gluconate）**可立刻提高心肌閾電位、穩定細胞膜防止 VF/asystole，但**完全不改變血鉀濃度**，故選 **(A)**。\n2. **Shift（15–30 分鐘起效）**：Insulin + D50W、β2-agonist（Albuterol）、NaHCO3 把鉀暫時趕進細胞內。\n3. **Excrete（真正排出體外）**：**血液透析（黃金標準）**、利尿劑或鉀離子交換樹脂。"}, {"id": "crit-sl03", "lecs": ["crit"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "Surgical Critical Care 投影片重點改編（2022 Sabiston 新版：ARDS 與氣壓傷）", "stem": "根據 ARDS 的 Berlin definition 與保護性通氣策略（Lung-protective ventilation），下列敘述何者錯誤？", "opts": ["診斷需符合：7 天內急性發作、雙側肺浸潤、且非心因性肺水腫", "PaO2/FiO2 < 100 mmHg 屬於重度（Severe）ARDS", "呼吸器應設定高潮氣容積（10–12 mL/kg）以撐開塌陷肺泡", "尖峰呼吸道壓力（Peak airway pressure）> 35 mmHg 易導致氣壓傷（Barotrauma）"], "ans": [2], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "ARDS 處置目標：低潮氣容積（Low TV 4–6 cc/kg）、平台壓（Plateau pressure）< 30 cmH2O、俯臥（Prone positioning）；Peak airway pressure > 35 mmHg 可導致氣壓傷與張力性氣胸。"}], "aiExpl": "ARDS 肺保護性通氣策略的核心就是**低潮氣容積（Low Tidal Volume, 4–6 mL/kg predicted body weight）**與限制平台壓（**Plateau pressure < 30 cmH2O**），避免肺泡過度擴張造成容積傷（Volutrauma）與氣壓傷（Barotrauma）；重度 ARDS（P/F < 100 或 < 150）可搭配俯臥（Prone positioning）與 ECMO，故 **(C) 錯誤**。"}, {"id": "crit-sl04", "lecs": ["crit"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "Surgical Critical Care 投影片重點改編（2022 Sabiston 新版：甲狀腺風暴）", "stem": "外科 ICU 病患突發甲狀腺風暴（Thyroid storm），出現高燒、極度心搏過速與譫妄。關於給藥順序，為何「硫醯胺類（PTU）」必須在「碘劑（Lugol solution）」之前 1–2 小時給予？", "opts": ["因為 PTU 可立即阻斷周邊交感神經受器", "避免先給予大量碘成為甲狀腺合成更多新甲狀腺素的原料", "因為 Lugol solution 會抑制 PTU 的肝臟代謝", "為了先讓碘劑抑制甲狀腺素的周邊轉換"], "ans": [1], "expls": [{"unit": "外科重症照護 (Surgical Critical Care)", "text": "甲狀腺風暴處理順序：1. β-blockers（Propranolol）→ 2. 硫醯胺類（PTU 優於 Methimazole，抑制合成）→ 3. 等待 1–2 小時 → 4. 碘（Lugol solution，抑制釋放；先等待是為了避免碘成為新合成的原料）。"}], "aiExpl": "甲狀腺風暴標準給藥順序（4B/碘順序）：先給 **β-blocker（Propranolol）**控制心跳與周邊 T4→T3 轉換；接著給 **PTU** 抑制新甲狀腺素合成（PTU 亦可抑制周邊 T4→T3）；**等待 1–2 小時**確認合成路徑已阻斷後，再給 **Lugol solution（碘劑）**利用 Wolff-Chaikoff 效應抑制已儲存的甲狀腺素釋放——若順序顛倒，高濃度碘反而會被當成原料合成更多甲狀腺素！故選 **(B)**。"}, {"id": "prs-sl01", "lecs": ["prs"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "整形與重建外科 投影片重點改編（老師提示必考重點）", "stem": "病患小腿嚴重外傷清創後，出現一段裸露的脛骨（bone exposed，無骨膜覆蓋）與肌腱暴露。依照重建階梯（Reconstructive ladder）原則，最適合採用何種方式覆蓋傷口？", "opts": ["分層皮膚移植（Split-thickness skin graft, STSG）", "全層皮膚移植（Full-thickness skin graft, FTSG）", "皮瓣移植（Flap，局部或游離皮瓣）", "只用凡士林紗布換藥等待二期癒合"], "ans": [2], "expls": [{"unit": "整形與重建外科 (PRS)", "text": "118 下課老師特別提示考試重點：「骨頭暴露的傷口需用皮瓣移植（Flap），不能用皮膚植體（Graft）」。"}], "aiExpl": "皮膚植體（Skin graft，無論 STSG 或 FTSG）**沒有自帶血液供應**，必須靠下方傷口床長出微血管（neovascularization）才能存活；**裸露的骨頭（無骨膜）、裸露的軟骨（無軟骨膜）與裸露的肌腱（無腱鞘 paratenon）**血循極差，植皮無法存活，必須使用自帶血管蒂或顯微吻合血循的**皮瓣（Flap）**來覆蓋，故選 **(C)**。"}, {"id": "prs-sl02", "lecs": ["prs"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "整形與重建外科 投影片重點改編（老師提示必考重點：Rule of nines）", "stem": "一位成年男性被熱水燙傷「整個右上肢（前後側）」與「整個前軀幹（前胸＋前腹）」，且傷口皆為起水泡的二度燒傷。依成人 Rule of nines 估算，其燒傷總體表面積（%TBSA）約為多少？", "opts": ["18%", "27%", "36%", "45%"], "ans": [1], "expls": [{"unit": "整形與重建外科 (PRS)", "text": "118 老師下課提示必考：Rule of nines、燒燙傷面積計算（看二度、三度，二度起水泡）。成人：單側上肢 9%、前軀幹 18%。"}], "aiExpl": "成人 **Rule of nines（九分法）**標準分配：\n- 頭頸部：9%\n- **單側上肢（整隻手臂前後）：9%**\n- **前軀幹（前胸＋前腹）：18%**（後軀幹亦為 18%）\n- 單側下肢（整隻腿前後）：18%\n- 會陰部：1%\n本題皆為計入面積的二度燒傷：9%（右上肢）+ 18%（前軀幹）= **27%**，故選 **(B)**。（注意：一度燒傷如紅斑不計入 %TBSA。）"}, {"id": "prs-sl03", "lecs": ["prs"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "整形與重建外科 投影片重點改編（老師提示必考重點：Mandible fracture）", "stem": "病患車禍顏面外傷後主訴張口疼痛、嘴巴咬起來牙齒對不齊（咬合異常 malocclusion），理學檢查發現下唇麻木感。最可能為下列何種骨折？", "opts": ["鼻骨骨折（Nasal bone fracture）", "下頷骨骨折（Mandible fracture）", "額竇骨折（Frontal sinus fracture）", "單純眼眶底壁骨折（Isolated orbital floor fracture）"], "ans": [1], "expls": [{"unit": "整形與重建外科 (PRS)", "text": "118 老師下課提示必考：Mandible fracture 要注意咬合問題（malocclusion）。"}], "aiExpl": "**下頷骨骨折（Mandible fracture）**最關鍵的臨床評估指標就是**咬合狀態（Malocclusion）**（上下排牙齒無法正常對咬），且因下齒槽神經（Inferior alveolar nerve）走於下頷骨管內，常伴隨同側下唇／下巴麻木（Mental nerve distribution），治療目標為恢復正常咬合與鋼板內固定（ORIF），故選 **(B)**。"}, {"id": "metab-sl01", "lecs": ["metab"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "外科病人代謝 投影片重點改編（老師提示出題方向：Ebb/Flow 與 IL-10）", "stem": "關於創傷或手術後的代謝分期（Phases of injury）與細胞激素調控，下列敘述何者正確？", "opts": ["Ebb phase（退潮期）發生於受傷後數天至數週，特徵是高心輸出量與極高代謝率", "Flow phase（漲潮期）特徵為組織灌流下降、體溫降低與代謝率下降", "IL-10 是重要的抗發炎細胞激素（Anti-inflammatory cytokine），在平衡 SIRS 反應中扮演關鍵角色", "IL-1、IL-6 與 TNF-α 皆屬於主要的抗發炎細胞激素"], "ans": [2], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "老師提示出題方向：(1) Phases of injury（Ebb phase、Flow phase）；(2) Cytokine 注意標粗體的，anti 的記 IL-10 就好；(3) 平衡 Pro-inflammatory 與 Anti-inflammatory。"}], "aiExpl": "創傷代謝分期比較：\n- **Ebb phase（退潮期，傷後 24–48 小時內）**：低血容、心輸出量↓、氧耗量↓、體溫↓、高血糖（生存保命優先）。\n- **Flow phase（漲潮期，復甦後數天至數週）**：高心輸出量、高代謝（Hypermetabolism）、發燒、負氮平衡（異化作用→之後進入合成修復期）。\n在免疫調控上，TNF-α、IL-1β、IL-6 為促發炎（Pro-inflammatory）；**IL-10** 則是核心**抗發炎細胞激素（Anti-inflammatory / CARS）**，故選 **(C)**。"}, {"id": "metab-sl02", "lecs": ["metab"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "外科病人代謝 投影片重點改編（老師提示出題方向：PCT）", "stem": "在外科 ICU 評估病患發燒是否為嚴重細菌感染或敗血症（並協助評估抗生素降階／停藥時機），下列哪一項生物標記（Biomarker）最具區分「細菌感染 vs. 病毒感染」的臨床價值？", "opts": ["血清白蛋白（Serum albumin）", "前降鈣素（Procalcitonin, PCT）", "前白蛋白（Prealbumin）", "視網醇結合蛋白（Retinol-binding protein）"], "ans": [1], "expls": [{"unit": "外科病人代謝 (Metabolism)", "text": "老師提示出題方向：PCT（Procalcitonin）區分細菌病毒感染。"}], "aiExpl": "**前降鈣素（Procalcitonin, PCT）**在全身性細菌感染（受內毒素與 IL-1β/TNF-α 刺激）時會由全身組織大量分泌而顯著升高；而在病毒感染時（受干擾素 IFN-γ 抑制）通常維持低檔，因此臨床上常用於**鑑別細菌性 vs. 病毒性感染**，並追蹤 PCT 下降幅度作為**安全停用抗生素**的指引（Prealbumin 與 RBP 則是短半衰期營養指標），故選 **(B)**。"}, {"id": "burns-sl01", "lecs": ["burns"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "BURNS 投影片重點改編（課程重點：預後因子與焦痂切開術）", "stem": "關於燒燙傷病患的預後評估與急診處置，下列敘述何者錯誤？", "opts": ["影響燒傷死亡率與預後的三大關鍵因子為：年齡、燒傷面積（%TBSA）及有無吸入性傷害", "胸壁發生環狀全層三度燒傷時，焦痂缺乏彈性可能限制呼吸擴張，需考慮焦痂切開術（Escharotomy）", "電燒傷（Electrical burn）的皮膚表面傷口看起來很小，但深層肌肉與神經損傷往往非常嚴重", "一旦發生吸入性傷害，肺部損傷程度通常不會影響病患死亡率"], "ans": [3], "expls": [{"unit": "燒燙傷 (BURNS)", "text": "課程重點：預後三大因子＝年齡、燒傷面積、有無吸入性傷害；胸壁與肢體環狀三度燒傷需評估 Escharotomy。"}], "aiExpl": "**年齡、燒傷面積（%TBSA）與吸入性傷害（Inhalation injury）**是決定燒傷死亡率的三大獨立危險因子（如 Revised Baux score = 年齡 + %TBSA + 17〔若有吸入性傷害〕），合併吸入性傷害會使死亡率大幅倍增！故 **(D) 錯誤**。"}, {"id": "bariat-sl01", "lecs": ["bariat"], "qtype": "mcq", "status": "現任", "adapt": true, "adaptNote": "投影片重點改編題", "years": [], "src": "減重手術 投影片重點改編（腸道荷爾蒙變化）", "stem": "關於各種減重手術後「飢餓素（Ghrelin）」與「GLP-1」的變化，下列敘述何者正確？", "opts": ["袖狀胃切除手術（Sleeve gastrectomy）因切除胃底部（fundus），術後血中 Ghrelin 顯著下降", "Ghrelin 主要由遠端迴腸分泌，具有強烈抑制食慾的作用", "胃繞道手術（RYGB）後，食物較慢進入迴腸，導致 GLP-1 分泌下降", "PYY 升高會刺激食慾並加速胃排空"], "ans": [0], "expls": [{"unit": "減重手術", "text": "課程重點：袖狀胃切除切除了主要分泌 Ghrelin 的胃底部，使飢餓感下降；胃繞道使食物快速進入迴腸，刺激 L-cell 分泌 GLP-1 與 PYY（皆抑食慾、助血糖控制）。"}], "aiExpl": "**Ghrelin**（主要由胃底 oxyntic cells 分泌）是目前已知唯一強烈**促進食慾**的周邊荷爾蒙；**袖狀胃切除（LSG）**切除了大部分胃底，使術後 Ghrelin 濃度明顯下降、降低飢餓感，故 **(A) 正確**。GLP-1 與 PYY 皆由遠端迴腸／結腸 L-cell 分泌，胃繞道後兩者皆上升以抑制食慾並改善血糖。"}];
+
+const STORE_KEY = 'introsurg_quiz_v1';
+const LETTERS = ['A','B','C','D','E'];
+const MODES = [
+  {id:'seq', name:'全部依序', desc:'照單元順序即時作答'},
+  {id:'rnd', name:'隨機打亂', desc:'隨機抽選題目順序'},
+  {id:'study', name:'背題模式', desc:'直接顯示正解與雙層詳解'},
+  {id:'exam', name:'模擬考模式', desc:'全部做完交卷才看成績與詳解'},
+  {id:'wrong', name:'只刷錯題', desc:'針對曾答錯的題目'},
+  {id:'star', name:'只刷收藏', desc:'練習標記 ★ 的題目'},
+  {id:'unseen', name:'只刷未做過', desc:'尚未作答的新題目'}
+];
+
+let store = loadStore();
+let mode = 'seq';
+let selectedLecs = new Set(Object.keys(LECT));
+let openHabits = new Set();
+let round = [];
+let states = [];
+let idx = 0;
+let examSubmitted = false;
+let timerHandle = null;
+let examSeconds = 0;
+let searchMatches = [];
+
+function loadStore(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return {
+      done: d.done || {},
+      wrong: d.wrong || {},
+      star: d.star || {},
+      notes: d.notes || {}
+    };
+  }catch(e){ return {done:{}, wrong:{}, star:{}, notes:{}}; }
+}
+function saveStore(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+}
+
+const $ = id => document.getElementById(id);
+
+function renderHome(){
+  // Dashboard
+  const total = BANK.length;
+  const doneCnt = Object.keys(store.done).length;
+  const okCnt = Object.values(store.done).filter(x=>x.ok).length;
+  const wrongCnt = Object.keys(store.wrong).length;
+  const starCnt = Object.keys(store.star).length;
+  const noteCnt = Object.values(store.notes).filter(v=>v && v.trim()).length;
+  const acc = doneCnt ? Math.round(okCnt / doneCnt * 100) : 0;
+  const donePct = total ? Math.round(doneCnt / total * 100) : 0;
+  $('dashBar').style.width = `${donePct}%`;
+  $('dash').innerHTML = `
+    <div class="stat-box"><div class="v">${doneCnt} / ${total}</div><div class="l">總進度 (${donePct}%)</div></div>
+    <div class="stat-box"><div class="v">${acc}%</div><div class="l">累計答對率</div></div>
+    <div class="stat-box"><div class="v">${wrongCnt}</div><div class="l">待複習錯題</div></div>
+    <div class="stat-box"><div class="v">${starCnt}</div><div class="l">已收藏題目</div></div>
+    <div class="stat-box"><div class="v">${noteCnt}</div><div class="l">我的筆記數</div></div>
+  `;
+
+  // Lectures
+  const list = $('lectList');
+  list.innerHTML = '';
+  Object.entries(LECT).forEach(([k, info])=>{
+    const qs = BANK.filter(q=>q.lecs.includes(k));
+    const dCnt = qs.filter(q=>store.done[q.id]).length;
+    const oCnt = qs.filter(q=>store.done[q.id]?.ok).length;
+    const pct = qs.length ? Math.round(dCnt / qs.length * 100) : 0;
+    const isOpen = openHabits.has(k);
+    const row = document.createElement('div');
+    row.className = 'lect';
+    row.style.borderLeftColor = info.color || 'var(--accent)';
+    row.innerHTML = `
+      <input type="checkbox" ${selectedLecs.has(k)?'checked':''} data-lec="${k}">
+      <div>
+        <div class="name">${esc(info.name)}</div>
+        <div class="meta">${esc(info.teacher)} · ${esc(info.date)}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="num">${qs.length} 題<br><span style="font-size:12px">已做 ${dCnt}（對 ${oCnt}）</span></div>
+      <div class="habit-wrap">
+        <button class="habit-toggle" type="button">${isOpen ? '▾ 收合考古風向' : '▸ 查看考古風向與重點'}</button>
+        <div class="habit-body ${isOpen ? '' : 'hidden'}">${esc(info.habit)}</div>
+      </div>
+    `;
+    row.querySelector('input').addEventListener('change', e=>{
+      if(e.target.checked) selectedLecs.add(k); else selectedLecs.delete(k);
+      updatePoolInfo();
+    });
+    row.querySelector('.habit-toggle').onclick = ()=>{
+      if(openHabits.has(k)) openHabits.delete(k); else openHabits.add(k);
+      renderHome();
+    };
+    list.appendChild(row);
+  });
+
+  // Modes
+  const mbox = $('modes');
+  mbox.innerHTML = '';
+  MODES.forEach(m=>{
+    const b = document.createElement('button');
+    b.className = 'mode' + (mode===m.id ? ' on' : '');
+    b.innerHTML = `<b>${m.name}</b><span>${m.desc}</span>`;
+    b.onclick = ()=>{ mode = m.id; renderHome(); };
+    mbox.appendChild(b);
+  });
+
+  updatePoolInfo();
+}
+
+function getPool(){
+  const useCur = $('optCur').checked;
+  const useOld = $('optOld').checked;
+  const useShortAdapt = $('optShortAdapt').checked;
+  const useSlideAdapt = $('optSlideAdapt').checked;
+  const useNum = $('optNum').checked;
+  const disputeOnly = $('optDisputeOnly').checked;
+
+  return BANK.filter(q=>{
+    if(!q.lecs.some(l=>selectedLecs.has(l))) return false;
+    if(disputeOnly && !q.dispute) return false;
+    if(q.qtype === 'num' && !useNum) return false;
+    if(q.adapt){
+      if(q.adaptNote === '投影片重點改編題' && !useSlideAdapt) return false;
+      if(q.adaptNote !== '投影片重點改編題' && !useShortAdapt) return false;
+    }else{
+      if(q.status === '現任' && !useCur) return false;
+      if(q.status !== '現任' && !useOld) return false;
+    }
+    if(mode === 'wrong' && !store.wrong[q.id]) return false;
+    if(mode === 'star' && !store.star[q.id]) return false;
+    if(mode === 'unseen' && store.done[q.id]) return false;
+    return true;
+  });
+}
+
+function updatePoolInfo(){
+  const pool = getPool();
+  $('poolInfo').textContent = `符合條件：${pool.length} 題`;
+  $('start').disabled = pool.length === 0;
+}
+
+function startRound(customList, forcedMode){
+  let pool = customList ? [...customList] : getPool();
+  if(!pool.length) return;
+  const activeMode = forcedMode || mode;
+  if(!customList && activeMode === 'rnd') shuffleArr(pool);
+  const limit = parseInt($('optN').value, 10);
+  if(!customList && limit > 0 && pool.length > limit) pool = pool.slice(0, limit);
+
+  round = pool;
+  examSubmitted = false;
+  stopTimer();
+  examSeconds = 0;
+
+  const doShuffleOpts = $('optShuffle').checked && activeMode !== 'study';
+  states = round.map(q=>{
+    let order = q.opts ? q.opts.map((_, i)=>i) : [];
+    if(doShuffleOpts && order.length > 1){
+      const lastOpt = q.opts[order.length - 1];
+      if(/以上皆|All of/i.test(lastOpt)){
+        const head = order.slice(0, -1);
+        shuffleArr(head);
+        order = [...head, order[order.length - 1]];
+      }else{
+        shuffleArr(order);
+      }
+    }
+    const isStudy = activeMode === 'study';
+    return {
+      order,
+      sel: isStudy && q.ans ? new Set(q.ans.map(a=>order.indexOf(a))) : new Set(),
+      elim: new Set(),
+      numVal: isStudy && q.numAns ? q.numAns[0] : '',
+      submitted: isStudy,
+      ok: isStudy
+    };
+  });
+
+  if(activeMode === 'exam'){
+    $('examFinish').classList.remove('hidden');
+    $('examTimer').classList.remove('hidden');
+    updateTimerText();
+    timerHandle = setInterval(()=>{ examSeconds++; updateTimerText(); }, 1000);
+  }else{
+    $('examFinish').classList.add('hidden');
+    $('examTimer').classList.add('hidden');
+  }
+
+  idx = 0;
+  $('home').classList.add('hidden');
+  $('done').classList.add('hidden');
+  $('quiz').classList.remove('hidden');
+  renderQuestion();
+}
+
+function stopTimer(){
+  if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+}
+function updateTimerText(){
+  const m = String(Math.floor(examSeconds / 60)).padStart(2,'0');
+  const s = String(examSeconds % 60).padStart(2,'0');
+  $('examTimer').textContent = `⏱ ${m}:${s}`;
+}
+
+function renderNavGrid(){
+  const grid = $('navGrid');
+  grid.innerHTML = '';
+  round.forEach((q, i)=>{
+    const st = states[i];
+    const b = document.createElement('button');
+    b.className = 'nav-btn';
+    if(i === idx) b.classList.add('cur');
+    if(st.submitted){
+      b.classList.add(st.ok ? 'ok' : 'bad');
+    }else if(st.sel.size > 0 || (st.numVal && st.numVal.trim())){
+      b.classList.add('filled');
+    }
+    if(store.star[q.id]) b.classList.add('starred');
+    b.textContent = i + 1;
+    b.onclick = ()=>{ idx = i; renderQuestion(); };
+    grid.appendChild(b);
+  });
+}
+
+function renderQuestion(){
+  const q = round[idx];
+  const st = states[idx];
+  const isExam = mode === 'exam' && !examSubmitted;
+  const answeredCnt = states.filter(s=>s.submitted).length;
+  const okCnt = states.filter(s=>s.submitted && s.ok).length;
+
+  $('qprogressText').textContent = `第 ${idx + 1} / ${round.length} 題`;
+  if(isExam){
+    const filledCnt = states.filter(s=>s.sel.size > 0 || (s.numVal && s.numVal.trim())).length;
+    $('score').textContent = `模擬考中 · 已填 ${filledCnt}/${round.length}`;
+  }else if(mode === 'study'){
+    $('score').textContent = `背題模式`;
+  }else{
+    $('score').textContent = answeredCnt ? `已答 ${answeredCnt} 題 · 對 ${okCnt}（${Math.round(okCnt/answeredCnt*100)}%）` : '尚未作答';
+  }
+  $('prog').style.width = `${Math.round((idx + 1) / round.length * 100)}%`;
+
+  $('qno').textContent = q.years && q.years.length ? `[${q.years.join(' / ')}]` : '';
+  $('qsrc').textContent = q.src;
+  $('star').classList.toggle('on', !!store.star[q.id]);
+
+  // Chips
+  const chips = [];
+  q.lecs.forEach(l=>chips.push(`<span class="chip lec">${esc(LECT[l].name)}</span>`));
+  if(q.lecs.length > 1) chips.push(`<span class="chip dup">跨共筆重複（${q.lecs.length} 本）</span>`);
+  chips.push(`<span class="chip">${esc(q.status)}</span>`);
+  if(q.adapt){
+    const cls = q.adaptNote === '投影片重點改編題' ? 'slide' : 'adapt';
+    chips.push(`<span class="chip ${cls}">${esc(q.adaptNote || 'AI 改編題')}</span>`);
+  }
+  if(q.dispute) chips.push(`<span class="chip dispute">⚠️ 爭議／勘誤提醒</span>`);
+  if(q.qtype === 'multi') chips.push(`<span class="chip adapt">複選題</span>`);
+  if(q.qtype === 'num') chips.push(`<span class="chip numq">數字填空題</span>`);
+  $('qchips').innerHTML = chips.join('');
+
+  $('stem').textContent = q.stem;
+
+  // Answer inputs
+  const obox = $('optsBox');
+  const nbox = $('numBox');
+  obox.innerHTML = '';
+  $('multiHint').classList.toggle('hidden', q.qtype !== 'multi' || st.submitted || isExam);
+
+  if(q.qtype === 'num'){
+    obox.classList.add('hidden');
+    nbox.classList.remove('hidden');
+    const inp = $('numInput');
+    inp.value = st.numVal;
+    inp.disabled = st.submitted;
+    $('numUnit').textContent = q.unitLabel || '';
+    if(!st.submitted) setTimeout(()=>inp.focus(), 30);
+  }else{
+    nbox.classList.add('hidden');
+    obox.classList.remove('hidden');
+    st.order.forEach((origIdx, dispIdx)=>{
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+      const b = document.createElement('button');
+      b.className = 'opt';
+      if(st.elim.has(dispIdx)) b.classList.add('elim');
+      if(st.sel.has(dispIdx)) b.classList.add('sel');
+      if(st.submitted){
+        const isCorrect = q.ans.includes(origIdx);
+        const isPicked = st.sel.has(dispIdx);
+        if(isCorrect) b.classList.add('ok');
+        else if(isPicked) b.classList.add('bad');
+      }
+      b.innerHTML = `<span class="k">${LETTERS[dispIdx]}</span><span>${esc(q.opts[origIdx])}</span><span class="orig">${st.order.some((v,i)=>v!==i) ? '原 '+LETTERS[origIdx] : ''}</span>`;
+      b.onclick = ()=>onOptionClick(dispIdx);
+      b.oncontextmenu = e=>{
+        e.preventDefault();
+        toggleElim(dispIdx);
+      };
+
+      const eb = document.createElement('button');
+      eb.className = 'elim-btn' + (st.elim.has(dispIdx) ? ' on' : '');
+      eb.title = '劃掉排除此選項';
+      eb.textContent = '✕';
+      eb.disabled = st.submitted;
+      eb.onclick = ()=>toggleElim(dispIdx);
+
+      row.appendChild(b);
+      row.appendChild(eb);
+      obox.appendChild(row);
+    });
+  }
+
+  // Personal note
+  const savedNote = store.notes[q.id] || '';
+  $('noteInput').value = savedNote;
+  $('noteToggle').textContent = savedNote.trim() ? '📝 我的筆記（已紀錄）▾' : '📝 我的筆記 ▾';
+
+  // Buttons & Explanation
+  $('prev').disabled = idx === 0;
+  if(st.submitted){
+    $('submit').classList.add('hidden');
+    $('next').classList.remove('hidden');
+    $('next').textContent = idx === round.length - 1 ? '完成本輪 →' : '下一題 →';
+    renderAfter(q, st);
+  }else{
+    $('after').classList.add('hidden');
+    if(isExam){
+      $('submit').classList.add('hidden');
+      $('next').classList.remove('hidden');
+      $('next').textContent = idx === round.length - 1 ? '最後一題（可交卷）' : '下一題 →';
+    }else{
+      $('next').classList.add('hidden');
+      $('submit').classList.toggle('hidden', q.qtype === 'mcq');
+    }
+  }
+  renderNavGrid();
+}
+
+function toggleElim(dispIdx){
+  const st = states[idx];
+  if(st.submitted) return;
+  if(st.elim.has(dispIdx)) st.elim.delete(dispIdx);
+  else{ st.elim.add(dispIdx); st.sel.delete(dispIdx); }
+  renderQuestion();
+}
+
+function onOptionClick(dispIdx){
+  const q = round[idx];
+  const st = states[idx];
+  if(st.submitted || st.elim.has(dispIdx)) return;
+  if(mode === 'exam' && !examSubmitted){
+    if(q.qtype === 'mcq'){
+      st.sel.clear();
+      st.sel.add(dispIdx);
+    }else{
+      if(st.sel.has(dispIdx)) st.sel.delete(dispIdx);
+      else st.sel.add(dispIdx);
+    }
+    renderQuestion();
+    return;
+  }
+  if(q.qtype === 'mcq'){
+    st.sel.clear();
+    st.sel.add(dispIdx);
+    submitCurrent();
+  }else{
+    if(st.sel.has(dispIdx)) st.sel.delete(dispIdx);
+    else st.sel.add(dispIdx);
+    renderQuestion();
+  }
+}
+
+function gradeState(q, st){
+  if(q.qtype === 'num'){
+    const raw = (st.numVal || '').trim();
+    if(!raw) return false;
+    const norm = raw.replace(/[%％\s]/g, '');
+    return q.numAns.some(a => norm === a || parseFloat(norm) === parseFloat(a));
+  }else{
+    if(st.sel.size === 0) return false;
+    const pickedOrig = [...st.sel].map(d => st.order[d]).sort((a,b)=>a-b);
+    const ansSorted = [...q.ans].sort((a,b)=>a-b);
+    return pickedOrig.length === ansSorted.length && pickedOrig.every((v,i)=>v === ansSorted[i]);
+  }
+}
+
+function submitCurrent(){
+  const q = round[idx];
+  const st = states[idx];
+  if(st.submitted) return;
+  if(q.qtype === 'num'){
+    const raw = $('numInput').value.trim();
+    if(!raw) return;
+    st.numVal = raw;
+  }else if(st.sel.size === 0){
+    return;
+  }
+  st.ok = gradeState(q, st);
+  st.submitted = true;
+  store.done[q.id] = {ok: st.ok};
+  if(st.ok) delete store.wrong[q.id];
+  else store.wrong[q.id] = true;
+  saveStore();
+  renderQuestion();
+}
+
+function finishExam(){
+  stopTimer();
+  examSubmitted = true;
+  $('examFinish').classList.add('hidden');
+  round.forEach((q, i)=>{
+    const st = states[i];
+    st.ok = gradeState(q, st);
+    st.submitted = true;
+    store.done[q.id] = {ok: st.ok};
+    if(st.ok) delete store.wrong[q.id];
+    else store.wrong[q.id] = true;
+  });
+  saveStore();
+  showDone();
+}
+
+function renderAfter(q, st){
+  $('after').classList.remove('hidden');
+  const v = $('verdict');
+  if(mode === 'study'){
+    v.className = 'verdict ok';
+    if(q.qtype === 'num'){
+      v.textContent = `📖 正確數字：${q.numAns[0]} ${q.unitLabel || ''}`;
+    }else{
+      const ansLetters = st.order.map((origIdx, dispIdx)=> q.ans.includes(origIdx) ? LETTERS[dispIdx] : null).filter(Boolean).join('、');
+      v.textContent = `📖 正確答案：${ansLetters}`;
+    }
+  }else{
+    v.className = 'verdict ' + (st.ok ? 'ok' : 'bad');
+    if(q.qtype === 'num'){
+      v.textContent = st.ok ? '✓ 答對了！' : `✗ 答錯了，正確數字：${q.numAns[0]} ${q.unitLabel || ''}`;
+    }else{
+      const correctDisp = st.order
+        .map((origIdx, dispIdx)=> q.ans.includes(origIdx) ? LETTERS[dispIdx] : null)
+        .filter(Boolean).join('、');
+      v.textContent = st.ok ? '✓ 答對了！' : `✗ 答錯了，正確答案：${correctDisp}`;
+    }
+  }
+
+  const wrap = $('explWrap');
+  wrap.innerHTML = '';
+
+  q.expls.forEach(ex=>{
+    const div = document.createElement('div');
+    div.className = 'expl';
+    div.innerHTML = `<div class="expl-title">【${esc(ex.unit)} 共筆詳解】</div>${formatRich(ex.text)}`;
+    wrap.appendChild(div);
+  });
+
+  const aiDiv = document.createElement('div');
+  aiDiv.className = 'ai-expl';
+  aiDiv.innerHTML = `<div class="expl-title">【AI 詳解】</div>${formatRich(q.aiExpl)}`;
+  wrap.appendChild(aiDiv);
+}
+
+function goPrev(){
+  if(idx > 0){ idx--; renderQuestion(); }
+}
+
+function goNext(){
+  if(idx < round.length - 1){
+    idx++;
+    renderQuestion();
+  }else if(mode !== 'exam' || examSubmitted){
+    showDone();
+  }
+}
+
+function showDone(){
+  stopTimer();
+  $('quiz').classList.add('hidden');
+  $('done').classList.remove('hidden');
+  const answered = states.filter(s=>s.submitted);
+  const okCnt = answered.filter(s=>s.ok).length;
+  const pct = answered.length ? Math.round(okCnt / answered.length * 100) : 0;
+  $('doneScore').textContent = `${okCnt} / ${round.length}（${pct}%）`;
+  const timeInfo = examSeconds ? `｜耗時 ${Math.floor(examSeconds/60)} 分 ${examSeconds%60} 秒` : '';
+  $('doneSub').textContent = `已作答 ${answered.length} 題，答對 ${okCnt} 題${timeInfo}`;
+
+  const wlist = $('doneWrong');
+  wlist.innerHTML = '';
+  const wrongQs = round.filter((_, i)=> states[i].submitted && !states[i].ok);
+  $('againWrong').disabled = wrongQs.length === 0;
+  if(wrongQs.length === 0){
+    wlist.innerHTML = '<li>太強了，這輪沒有答錯的題目！</li>';
+  }else{
+    wrongQs.forEach(q=>{
+      const li = document.createElement('li');
+      li.textContent = `[${q.lecs.map(l=>LECT[l].name).join(' / ')}] ${q.stem}`;
+      wlist.appendChild(li);
+    });
+  }
+}
+
+function shuffleArr(a){
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatRich(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<mark class="hl">$1</mark>');
+}
+
+// Search
+$('searchInput').addEventListener('input', e=>{
+  const kw = e.target.value.trim().toLowerCase();
+  const box = $('searchRes');
+  if(!kw){
+    searchMatches = [];
+    box.classList.add('hidden');
+    $('searchStart').disabled = true;
+    return;
+  }
+  searchMatches = BANK.filter(q=>{
+    const hay = [q.stem, ...(q.opts||[]), ...q.expls.map(x=>x.text), q.aiExpl, q.src].join('\n').toLowerCase();
+    return hay.includes(kw);
+  });
+  $('searchStart').disabled = searchMatches.length === 0;
+  box.classList.remove('hidden');
+  if(searchMatches.length === 0){
+    box.innerHTML = '<div class="sub" style="padding:8px">找不到符合的題目</div>';
+  }else{
+    box.innerHTML = '';
+    searchMatches.slice(0, 30).forEach(q=>{
+      const div = document.createElement('div');
+      div.className = 's-item';
+      div.innerHTML = `<b>[${esc(q.lecs.map(l=>LECT[l].name).join(' / '))}]</b> ${esc(q.stem.slice(0, 90))}${q.stem.length>90?'…':''}`;
+      div.onclick = ()=>startRound([q], 'study');
+      box.appendChild(div);
+    });
+  }
+});
+$('searchStart').onclick = ()=>{ if(searchMatches.length) startRound(searchMatches, 'seq'); };
+
+// Export / Import
+$('exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(store, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '外科概論刷題紀錄.json';
+  a.click();
+};
+$('importBtn').onclick = ()=>$('importFile').click();
+$('importFile').onchange = e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      store = {done: d.done||{}, wrong: d.wrong||{}, star: d.star||{}, notes: d.notes||{}};
+      saveStore();
+      renderHome();
+      alert('紀錄匯入成功！');
+    }catch(err){ alert('檔案格式錯誤，無法匯入。'); }
+  };
+  r.readAsText(f);
+};
+
+// Event listeners
+$('selAll').onclick = ()=>{ Object.keys(LECT).forEach(k=>selectedLecs.add(k)); renderHome(); };
+$('selNone').onclick = ()=>{ selectedLecs.clear(); renderHome(); };
+$('toggleHabits').onclick = ()=>{
+  if(openHabits.size === Object.keys(LECT).length) openHabits.clear();
+  else Object.keys(LECT).forEach(k=>openHabits.add(k));
+  renderHome();
+};
+['optCur','optOld','optShortAdapt','optSlideAdapt','optNum','optDisputeOnly'].forEach(id=>{ $(id).onchange = updatePoolInfo; });
+$('start').onclick = ()=>startRound();
+$('reset').onclick = ()=>{
+  if(confirm('確定要清除所有作答紀錄、收藏與筆記嗎？')){
+    store = {done:{}, wrong:{}, star:{}, notes:{}};
+    saveStore();
+    renderHome();
+  }
+};
+$('back').onclick = ()=>{ stopTimer(); $('quiz').classList.add('hidden'); $('home').classList.remove('hidden'); renderHome(); };
+$('toHome').onclick = ()=>{ stopTimer(); $('done').classList.add('hidden'); $('home').classList.remove('hidden'); renderHome(); };
+$('reviewRound').onclick = ()=>{ $('done').classList.add('hidden'); $('quiz').classList.remove('hidden'); renderQuestion(); };
+$('againWrong').onclick = ()=>{
+  const wrongQs = round.filter((_, i)=> states[i].submitted && !states[i].ok);
+  if(wrongQs.length) startRound(wrongQs, 'seq');
+};
+$('star').onclick = ()=>{
+  const q = round[idx];
+  if(store.star[q.id]) delete store.star[q.id];
+  else store.star[q.id] = true;
+  saveStore();
+  $('star').classList.toggle('on', !!store.star[q.id]);
+  renderNavGrid();
+};
+$('navToggle').onclick = ()=>{ $('navPanel').classList.toggle('hidden'); };
+$('noteToggle').onclick = ()=>{ $('noteArea').classList.toggle('hidden'); };
+$('noteInput').addEventListener('input', e=>{
+  const q = round[idx];
+  const val = e.target.value;
+  if(val.trim()) store.notes[q.id] = val;
+  else delete store.notes[q.id];
+  saveStore();
+});
+$('numInput').addEventListener('input', e=>{
+  if(mode === 'exam' && !examSubmitted){
+    states[idx].numVal = e.target.value;
+    renderNavGrid();
+  }
+});
+$('numInput').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    if(mode === 'exam' && !examSubmitted) goNext();
+    else if(states[idx].submitted) goNext();
+    else submitCurrent();
+  }
+});
+$('prev').onclick = goPrev;
+$('submit').onclick = submitCurrent;
+$('next').onclick = goNext;
+$('examFinish').onclick = ()=>{
+  const unfilled = states.filter(s=>s.sel.size===0 && !(s.numVal && s.numVal.trim())).length;
+  if(unfilled === 0 || confirm(`還有 ${unfilled} 題未填答，確定要現在交卷結算嗎？`)){
+    finishExam();
+  }
+};
+
+document.addEventListener('keydown', e=>{
+  if($('quiz').classList.contains('hidden')) return;
+  const activeTag = document.activeElement?.tagName;
+  const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+
+  if(e.key === 'Escape'){
+    $('back').click();
+    return;
+  }
+  if(e.key === 'ArrowLeft' && !isTyping){
+    e.preventDefault();
+    goPrev();
+    return;
+  }
+  if(e.key === 'ArrowRight' && !isTyping){
+    e.preventDefault();
+    goNext();
+    return;
+  }
+  if(isTyping) return;
+
+  const q = round[idx];
+  const st = states[idx];
+  const k = e.key.toUpperCase();
+  if(k === 'S'){
+    $('star').click();
+    return;
+  }
+  if(e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    if(st.submitted || (mode === 'exam' && !examSubmitted)) goNext();
+    else submitCurrent();
+    return;
+  }
+  if(q.qtype !== 'num'){
+    let di = -1;
+    if(e.key >= '1' && e.key <= '5') di = parseInt(e.key, 10) - 1;
+    else if(LETTERS.includes(k)) di = LETTERS.indexOf(k);
+    if(di >= 0 && di < st.order.length){
+      onOptionClick(di);
+    }
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>
